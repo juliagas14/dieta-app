@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dieta — Jula & Kacper</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,sans-serif;background:#F0F4F0;color:#1C1C1E;padding-bottom:68px}
+
+/* ── TAB BAR ── */
+.tabbar{position:fixed;bottom:0;left:0;right:0;height:64px;background:#fff;border-top:1px solid #E0E8E0;display:flex;z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+.tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:8px 0;border:none;background:none;font-family:inherit}
+.tb-icon{font-size:23.5px;line-height:1;transition:transform .15s}
+.tb-lbl{font-size:12px;font-weight:600;color:#8E9E93;letter-spacing:.2px}
+.tb.on .tb-lbl{color:#3A6B47}
+.tb.on .tb-icon{transform:scale(1.1)}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.on{display:block}
+
+/* ══ PLAN SCREEN ══════════════════════════════════ */
+.phdr{background:linear-gradient(135deg,#2D5A3D,#4A8B5C);padding:10px 16px 10px;position:sticky;top:0;z-index:20}
+.phdr-t{color:#fff;font-size:17px;font-weight:700}
+.phdr-s{color:rgba(255,255,255,.65);font-size:12px;margin-top:3px}
+
+.dl{padding:12px 12px 0}
+.di{border-radius:16px;margin-bottom:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+
+/* Day header */
+.dh{display:flex;align-items:center;padding:14px 16px;cursor:pointer;gap:12px;background:#fff}
+.dh .ar{margin-left:auto;color:#A0B8A8;font-size:13.5px;transition:transform .25s}
+.di.op .dh .ar{transform:rotate(180deg)}
+.day-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15.5px;font-weight:700;flex-shrink:0;color:#fff}
+.d1{background:#4A8B5C}.d2{background:#5B9E6B}.d3{background:#3D7A52}
+.d4{background:#6BAD7A}.d5{background:#4A8B5C}.d6{background:#2D6B42}.d7{background:#7DBD8A}
+.dn{font-size:17.5px;font-weight:600}
+.ds2{font-size:13.5px;color:#8E9E93;margin-top:2px}
+.dbg{background:#E8F5EC;color:#2D5A3D;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;display:none;border:1px solid #C8E6CC}
+
+/* Day detail */
+.dd{display:none;border-top:1px solid #EEF3EE}
+.di.op .dd{display:block}
+
+/* Macro box */
+.mb{padding:14px 14px 12px;background:linear-gradient(135deg,#F8FBF8,#EEF5EE);border-bottom:1px solid #DDE8DD}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc2{background:#fff;border-radius:12px;padding:11px 12px;border:1px solid #E8F0E8}
+.mw{font-size:12px;font-weight:800;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:5px}
+.mw-dot{width:8px;height:8px;border-radius:50%}
+.mw.j .mw-dot{background:#C45C7A}.mw.j{color:#C45C7A}
+.mw.k .mw-dot{background:#2D7A4A}.mw.k{color:#2D7A4A}
+.ms2{display:flex;justify-content:space-between;margin-bottom:3px}
+.mlb{font-size:12.5px;color:#8E9E93}
+.mv{font-size:13.5px;font-weight:700}
+.bb{height:5px;background:#F0F4F0;border-radius:3px;overflow:hidden;margin-bottom:7px}
+.bf{height:100%;border-radius:3px;transition:width .4s}
+.bf.jk{background:linear-gradient(90deg,#E8748A,#C45C7A)}
+.bf.jp{background:linear-gradient(90deg,#F0A0B0,#E8748A);opacity:.85}
+.bf.kk{background:linear-gradient(90deg,#4A9E62,#2D7A4A)}
+.bf.kp{background:linear-gradient(90deg,#7EC48E,#4A9E62);opacity:.85}
+.bf.ov{background:linear-gradient(90deg,#FF6B6B,#E53935)!important;opacity:1}
+
+/* Section label */
+.sl{font-size:12px;font-weight:800;color:#6A8E72;text-transform:uppercase;letter-spacing:.7px;padding:12px 16px 5px;background:#F8FBF8}
+
+/* Meal row */
+.ml2{background:#fff;border-top:1px solid #EEF3EE}
+.mh2{display:flex;align-items:center;padding:13px 14px;cursor:pointer;gap:11px}
+.meal-num{width:27px;height:27px;border-radius:8px;background:#EEF5EE;color:#3D7A52;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #D4EAD8;transition:all .2s}
+.ml2.e .meal-num{background:#3D7A52;color:#fff;border-color:#3D7A52}
+.mi{flex:1;min-width:0}
+.mn{font-size:15.5px;font-weight:600;line-height:1.3;color:#1A2E1E}
+.ml2.e .mn{color:#2D7A4A}
+.mm{font-size:12.5px;color:#8E9E93;margin-top:2px}
+.ml2.e .mm{color:#5A9E6A;opacity:.8}
+.ml2.e{background:#F5FBF5}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid #C8D8C8;flex-shrink:0;background:#fff;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:14.5px;color:transparent;font-weight:700}
+.ml2.e .ck{background:#3D7A52;border-color:#3D7A52;color:#fff}
+.meal-expand-ar{font-size:12.5px;color:#C8D8C8;transition:transform .2s;flex-shrink:0}
+.ml2.open .meal-expand-ar{transform:rotate(180deg)}
+
+/* Meal detail (ingredients + steps) */
+.meal-detail{display:none;border-top:1px solid #EEF3EE}
+.ml2.open .meal-detail{display:block}
+
+/* Tab switcher inside meal */
+.mtabs{display:flex;background:#F8FBF8;border-bottom:1px solid #EEF3EE}
+.mtab{flex:1;padding:9px 4px;font-size:13.5px;font-weight:600;color:#8E9E93;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit;text-align:center;margin-bottom:-1px}
+.mtab.on{color:#3D7A52;border-bottom-color:#3D7A52;background:#fff}
+
+/* Ingredient table */
+.itab{display:none;background:#FAFCFA}
+.itab.sh{display:block}
+.ih{display:grid;grid-template-columns:1fr 52px 52px 56px;gap:3px;padding:8px 14px 5px;font-size:9.5px;font-weight:800;color:#8E9E93;border-bottom:1px solid #E8EEE8;text-transform:uppercase;letter-spacing:.4px}
+.ih span:not(:first-child){text-align:center}
+.ir{display:grid;grid-template-columns:1fr 52px 52px 56px;gap:3px;padding:7px 14px;border-bottom:1px solid #F2F6F2;align-items:center;cursor:pointer}
+.ir:last-child{border-bottom:none}
+.ir.u{background:#F0FFF4}
+.ir.u .in{color:#AAB8AA;text-decoration:line-through}
+.ic{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid #C8D8C8;background:#fff;margin-right:5px;vertical-align:middle;transition:all .15s}
+.ir.u .ic{background:#3D7A52;border-color:#3D7A52}
+.in{font-size:12px;line-height:1.3;color:#2A3A2E}
+.ij{text-align:center;font-size:11.5px;color:#C45C7A;font-weight:600}
+.ik{text-align:center;font-size:11.5px;color:#2D7A4A;font-weight:600}
+.it2{text-align:center;font-size:11.5px;color:#3949AB;font-weight:700;background:#EEF0FB;padding:1px 4px;border-radius:5px}
+
+/* Steps */
+.stab{display:none;padding:12px 14px 14px;background:#FAFCFA;border-top:1px solid #E8EEE8}
+.stab.sh{display:block}
+.step-row{display:flex;gap:10px;margin-bottom:11px;align-items:flex-start}
+.step-row:last-child{margin-bottom:0}
+.step-num{width:23px;height:23px;border-radius:50%;background:#3D7A52;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-txt{font-size:14.5px;color:#2A3A2E;line-height:1.55;flex:1}
+
+/* ══ SHOPPING SCREEN ══════════════════════════════ */
+.shdr{background:linear-gradient(135deg,#1A3A5C,#2E6DA4);padding:10px 16px 10px;position:sticky;top:0;z-index:20}
+.shdr-t{color:#fff;font-size:17px;font-weight:700}
+.shdr-s{color:rgba(255,255,255,.65);font-size:12px;margin-top:3px}
+
+/* Step indicator */
+.s-steps{display:flex;align-items:center;justify-content:center;gap:6px;padding:14px 16px 0;max-width:480px;margin:0 auto}
+.s-step{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:#8E9E93}
+.s-step.on{color:#2E6DA4}
+.s-step.done{color:#3A6B47}
+.s-num{width:24px;height:24px;border-radius:50%;border:2px solid #D1D1D6;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700}
+.s-step.on .s-num{background:#2E6DA4;border-color:#2E6DA4;color:#fff}
+.s-step.done .s-num{background:#3A6B47;border-color:#3A6B47;color:#fff}
+.s-line{flex:1;height:2px;background:#D1D1D6;max-width:50px}
+.s-line.done{background:#3A6B47}
+
+/* Shopping screens */
+.sscreen{display:none;padding:12px 14px 0;max-width:480px;margin:0 auto}
+.sscreen.on{display:block}
+
+/* Day selector */
+.days-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.day-card{background:#fff;border:2px solid #E0E8E0;border-radius:14px;padding:12px 14px;cursor:pointer;transition:all .15s}
+.day-card.sel{border-color:#2E6DA4;background:#EEF4FB}
+.dc-name{font-size:15.5px;font-weight:600;color:#1C1C1E}
+.day-card.sel .dc-name{color:#1A3A5C}
+.dc-sub{font-size:11px;color:#8E9E93;margin-top:4px;line-height:1.5}
+.dc-chk{float:right;width:18px;height:18px;border-radius:50%;border:1.5px solid #D1D1D6;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .15s}
+.day-card.sel .dc-chk{background:#2E6DA4;border-color:#2E6DA4;color:#fff;font-size:12.5px}
+
+/* Meals selector */
+.day-meals-sec{margin-bottom:12px}
+.day-meals-title{font-size:14.5px;font-weight:700;color:#1C1C1E;padding:8px 2px 5px}
+.meals-list2{background:#fff;border-radius:12px;border:1px solid #E0E8E0;overflow:hidden}
+.meal-row2{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid #F0F4F0;cursor:pointer;transition:background .15s}
+.meal-row2:last-child{border-bottom:none}
+.meal-row2.excl{background:#F8F8F8}
+.meal-row2.excl .mr2-name{color:#BBB;text-decoration:line-through}
+.mr2-ico{width:20px;height:20px;border-radius:50%;border:1.5px solid #2E6DA4;background:#EEF4FB;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11.5px}
+.meal-row2.excl .mr2-ico{background:#F0F0F0;border-color:#D1D1D6}
+.mr2-name{font-size:14px;font-weight:500;color:#1C1C1E;flex:1;line-height:1.3}
+.mr2-type{font-size:12px;color:#8E9E93;margin-top:1px}
+
+/* Shopping list */
+.prog-wrap{background:#fff;padding:13px 16px;border-bottom:1px solid #E0E8E0;position:sticky;top:58px;z-index:15}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:7px}
+.prog-lbl{font-size:12.5px;font-weight:700;color:#2E6DA4;text-transform:uppercase;letter-spacing:.5px}
+.prog-num{font-size:13.5px;color:#8E9E93;font-weight:500}
+.prog-bg{height:5px;background:#EEF4FB;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#4A8EC4,#2E6DA4);border-radius:3px;transition:width .4s}
+.rst-btn{display:block;margin:8px auto 0;background:none;border:1px solid #E0E8E0;color:#8E9E93;font-family:inherit;font-size:13px;padding:4px 14px;border-radius:20px;cursor:pointer}
+.day-chips{display:flex;flex-wrap:wrap;gap:5px;padding:10px 14px 4px;max-width:480px;margin:0 auto}
+.dchip{background:#EEF4FB;color:#1A3A5C;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:20px}
+.shop-list{padding:0 14px;max-width:480px;margin:0 auto}
+.cat-sec2{margin-bottom:20px;padding-top:10px}
+.cat-hdr2{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.cat-ic2{font-size:18.5px}
+.cat-nm2{font-size:16.5px;font-weight:700;color:#1C1C1E;flex:1}
+.cat-cnt2{font-size:12.5px;font-weight:600;color:#2E6DA4;background:#EEF4FB;padding:2px 8px;border-radius:10px}
+.cat-cnt2.done{background:#3A6B47;color:#fff}
+.items-wrap2{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.06);border:1px solid #E8EEF8}
+.sitem{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid #F0F4F8;cursor:pointer;transition:background .15s}
+.sitem:last-child{border-bottom:none}
+.sitem.chkd{background:#F5FBF5}
+.schk{width:23px;height:23px;border-radius:50%;border:2px solid #D1D1D6;flex-shrink:0;background:#fff;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:14.5px;color:transparent;font-weight:700}
+.sitem.chkd .schk{background:#3A6B47;border-color:#3A6B47;color:#fff}
+.sitem-name{flex:1;font-size:15.5px;font-weight:500;color:#1C1C1E;line-height:1.3}
+.sitem.chkd .sitem-name{color:#BBB;text-decoration:line-through;text-decoration-color:#CCC}
+.sbadge{font-size:14px;font-weight:600;color:#2E6DA4;background:#EEF4FB;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.sitem.chkd .sbadge{color:#CCC;background:#F0F0F0}
+
+/* Buttons */
+.btn-row2{display:flex;gap:8px;padding:4px 0 16px}
+.btn2{flex:1;padding:12px 8px;border-radius:12px;font-size:15.5px;font-weight:600;cursor:pointer;font-family:inherit;border:1.5px solid #E0E8E0;background:#fff;color:#1C1C1E;transition:all .15s}
+.btn2.p{background:#2E6DA4;color:#fff;border-color:#2E6DA4}
+.btn2.p:disabled{background:#C8D8C8;border-color:#C8D8C8;cursor:not-allowed}
+.sal{display:flex;justify-content:flex-end;margin-bottom:5px}
+.sal button{background:none;border:none;font-size:13.5px;color:#2E6DA4;cursor:pointer;font-family:inherit;font-weight:600}
+.slbl{font-size:13.5px;color:#8E9E93;text-align:center;margin-bottom:10px;margin-top:4px}
+.all-done2{text-align:center;padding:28px 16px}
+.all-done2 .em{font-size:41.5px;display:block;margin-bottom:8px}
+.all-done2 h2{font-size:19.5px;font-weight:700;color:#3A6B47;margin-bottom:4px}
+.all-done2 p{font-size:14.5px;color:#8E9E93}
+</style>
+</head>
+<body>
+
+<!-- PLAN SCREEN -->
+<div class="screen on" id="sc-plan">
+  <div class="phdr">
+    <div class="phdr-t">Plan żywieniowy</div>
+    <div class="phdr-s">Jula &amp; Kacper — kliknij dzień aby rozwinąć</div>
+  </div>
+  <div class="dl" id="dl"></div>
+</div>
+
+<!-- SHOPPING SCREEN -->
+<div class="screen" id="sc-shop">
+  <div class="shdr">
+    <div class="shdr-t">Lista zakupów</div>
+    <div class="shdr-s">Jula + Kacper — bez przypraw i olejów</div>
+  </div>
+  <div class="s-steps" id="ssteps">
+    <div class="s-step on" id="ss1"><div class="s-num">1</div><span>Dni</span></div>
+    <div class="s-line" id="sl1"></div>
+    <div class="s-step" id="ss2"><div class="s-num">2</div><span>Przepisy</span></div>
+    <div class="s-line" id="sl2"></div>
+    <div class="s-step" id="ss3"><div class="s-num">3</div><span>Zakupy</span></div>
+  </div>
+  <div class="sscreen on" id="ss-days">
+    <p class="slbl">Zaznacz dni, na które robisz zakupy</p>
+    <div class="days-grid" id="days-grid"></div>
+    <div class="btn-row2">
+      <button class="btn2 p" id="btn-next1" disabled>Dalej — wybierz przepisy</button>
+    </div>
+  </div>
+  <div class="sscreen" id="ss-meals">
+    <div class="sal"><button id="sel-all-btn">Zaznacz / odznacz wszystkie</button></div>
+    <div id="meals-cont"></div>
+    <div class="btn-row2">
+      <button class="btn2" id="btn-back1">Wstecz</button>
+      <button class="btn2 p" id="btn-next2">Generuj listę</button>
+    </div>
+  </div>
+  <div class="sscreen" id="ss-list">
+    <div class="prog-wrap">
+      <div class="prog-top"><span class="prog-lbl">Zakupione</span><span class="prog-num" id="prog-num">0 / 0</span></div>
+      <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <button class="rst-btn" id="rst-btn">↺ Wyczyść zaznaczenia</button>
+    </div>
+    <div class="day-chips" id="day-chips"></div>
+    <div class="shop-list" id="shop-list"></div>
+    <div style="max-width:480px;margin:0 auto;padding:0 14px">
+      <div class="all-done2" id="all-done" style="display:none">
+        <span class="em">🎉</span><h2>Wszystko kupione!</h2><p>Czas gotować!</p>
+      </div>
+    </div>
+    <div style="max-width:480px;margin:0 auto;padding:0 14px 16px">
+      <button class="btn2" style="width:100%" id="btn-new">← Nowa lista</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tabbar">
+  <button class="tb on" id="tb-plan" onclick="switchTab('plan')">
+    <span class="tb-icon">📋</span><span class="tb-lbl">Plan</span>
+  </button>
+  <button class="tb" id="tb-shop" onclick="switchTab('shop')">
+    <span class="tb-icon">🛒</span><span class="tb-lbl">Zakupy</span>
+  </button>
+</div>
+
+<script>
+var D = JSON.parse('{"1":{"name":"Poniedziałek","meals":[{"key":"B4","name":"Twarożek z suszonymi pomidorami, ogórkiem, rukolą oraz chlebem razowym","type":"b","jm":{"k":531,"p":38},"km":{"k":650,"p":46},"ings":[{"n":"Ogórek świeży","u":"g","j":"101","k":"123","t":"224"},{"n":"Pomidory suszone w oleju","u":"g","j":"27","k":"33","t":"60"},{"n":"Rukola","u":"g","j":"20","k":"25","t":"45"},{"n":"Chleb żytni razowy","u":"g","j":"49","k":"99","t":"148"},{"n":"Ser twarogowy półtłusty","u":"g","j":"161","k":"197","t":"359"},{"n":"Szczypiorek siekany","u":"g","j":"7","k":"8","t":"15"},{"n":"Oregano suszone","u":"g","j":"2","k":"2","t":"4"},{"n":"Masło extra","u":"g","j":"4","k":"8","t":"12"}],"steps":["Drobno kroimy ogórka oraz suszone pomidory, szczypiorek siekamy.","Ser mieszamy z suszonymi pomidorami oraz szczypiorkiem. W razie potrzeby przyprawiamy solą, pieprzem oraz oregano.","Gotowy twarożek podajemy z pieczywem posmarowanym masłem, ogórkiem oraz rukolą."]},{"key":"B1","name":"Pasta jajeczna z ogórkiem, szczypiorkiem, koperkiem oraz chlebem razowym","type":"b","jm":{"k":549,"p":30},"km":{"k":673,"p":36},"ings":[{"n":"Jajko kurze całe","u":"szt","j":"2.5","k":"3.5","t":"6"},{"n":"Chleb żytni razowy","u":"g","j":"74","k":"148","t":"222"},{"n":"Musztarda","u":"g","j":"7","k":"8","t":"15"},{"n":"Ogórek świeży","u":"g","j":"201","k":"247","t":"448"},{"n":"Jogurt naturalny 2%","u":"g","j":"27","k":"33","t":"60"},{"n":"Szczypiorek siekany","u":"g","j":"13","k":"16","t":"30"},{"n":"Koper posiekany","u":"g","j":"11","k":"13","t":"24"}],"steps":["Jajka gotujemy we wrzącej wodzie 7–8 minut, po czym studzimy i obieramy.","Obrane jajka ścieramy na tarce, dodajemy posiekany szczypiorek, koperek, sól, pieprz, jogurt naturalny oraz musztardę i wszystko mieszamy.","Pastę podajemy z pokrojonym ogórkiem i pieczywem."]},{"key":"D10","name":"Frytki z batata z kurczakiem i sałatką","type":"d","jm":{"k":658,"p":56},"km":{"k":806,"p":69},"ings":[{"n":"Batat","u":"g","j":"87","k":"164","t":"251"},{"n":"Mięso z piersi kurczaka","u":"g","j":"235","k":"288","t":"523"},{"n":"Olej rzepakowy","u":"g","j":"4","k":"8","t":"12"},{"n":"Papryka słodka","u":"g","j":"2","k":"2","t":"4"},{"n":"Tymianek suszony","u":"g","j":"2","k":"2","t":"4"},{"n":"Zioła prowansalskie","u":"g","j":"2","k":"2","t":"4"},{"n":"Ogórek świeży","u":"g","j":"201","k":"247","t":"448"},{"n":"Miks sałat","u":"g","j":"34","k":"41","t":"75"},{"n":"Oliwa z oliwek","u":"g","j":"8","k":"16","t":"25"},{"n":"Sok z cytryny","u":"g","j":"9","k":"20","t":"29"},{"n":"Miód","u":"g","j":"8","k":"20","t":"28"},{"n":"Ocet winny","u":"g","j":"13","k":"16","t":"30"},{"n":"Musztarda","u":"g","j":"13","k":"16","t":"30"}],"steps":["Piekarnik nagrzewamy do 200 stopni, tryb góra-dół.","Bataty myjemy, obieramy i kroimy w cienkie słupki. Przekładamy do miseczki, dodajemy olej, sól oraz tymianek suszony i dokładnie mieszamy.","Mięso układamy na sreberku, posypujemy słodką papryką, solą oraz ziołami prowansalskimi, zawijamy w sreberko.","Bataty i mięso układamy na blasze do pieczenia i pieczemy ok. 30 minut. Po 20–25 minutach odkrywamy sreberko.","W misce układamy miks sałat i pokrojonego ogórka. W małej miseczce mieszamy oliwę, miód, ocet, musztardę oraz sok z cytryny. Dressingiem polewamy surówkę.","Na talerz przekładamy frytki z batatów, mięso oraz surówkę."]},{"key":"D3","name":"Sałatka z kurczakiem, ryżem, ogórkiem oraz papryką czerwoną","type":"d","jm":{"k":712,"p":50},"km":{"k":872,"p":61},"ings":[{"n":"Ryż basmati","u":"g","j":"34","k":"41","t":"75"},{"n":"Mięso z piersi kurczaka","u":"g","j":"201","k":"247","t":"448"},{"n":"Czosnek granulowany","u":"g","j":"2","k":"2","t":"4"},{"n":"Oliwa z oliwek","u":"g","j":"16","k":"33","t":"49"},{"n":"Roszponka","u":"g","j":"27","k":"33","t":"60"},{"n":"Pomidorki koktajlowe","u":"g","j":"81","k":"99","t":"179"},{"n":"Ogórek świeży","u":"g","j":"101","k":"123","t":"224"},{"n":"Papryka czerwona","u":"g","j":"114","k":"140","t":"254"},{"n":"Miód","u":"g","j":"8","k":"20","t":"28"},{"n":"Musztarda","u":"g","j":"13","k":"16","t":"30"}],"steps":["Ryż gotujemy wg instrukcji na opakowaniu.","Mięso kroimy na kawałki ok. 2 cm, przyprawiamy solą, pieprzem, czosnkiem granulowanym oraz oliwą. Smażymy na rozgrzanej patelni przez ok. 6–8 minut.","Kroimy warzywa. Do miseczki nakładamy miód oraz musztardę, mieszamy na sos.","Na talerz nakładamy ryż, roszponkę oraz kurczaka, pokrojone warzywa. Całość polewamy sosem."]}],"jt":{"k":2000,"p":173},"kt":{"k":3000,"p":212}},"2":{"name":"Wtorek","meals":[{"key":"B11","name":"Kanapki z ziołowym twarożkiem","type":"b","jm":{"k":540,"p":38},"km":{"k":655,"p":46},"ings":[{"n":"Chleb żytni razowy","u":"g","j":"67","k":"149","t":"217"},{"n":"Ser twarogowy półtłusty","u":"g","j":"137","k":"166","t":"303"},{"n":"Jogurt naturalny 2%","u":"g","j":"55","k":"66","t":"121"},{"n":"Bazylia świeża","u":"g","j":"8","k":"10","t":"18"},{"n":"Szczypiorek siekany","u":"g","j":"14","k":"17","t":"30"},{"n":"Rzodkiewka","u":"g","j":"82","k":"99","t":"182"},{"n":"Pomidorki koktajlowe","u":"g","j":"137","k":"166","t":"303"}],"steps":["W misce mieszamy ser twarogowy z jogurtem naturalnym, rozgniatając widelcem.","Dodajemy sól, pieprz i drobno posiekane zioła. Dokładnie mieszamy.","Nakładamy na pieczywo. Podajemy z rzodkiewką i pomidorkami koktajlowymi."]},{"key":"B6","name":"Angielskie śniadanie","type":"b","jm":{"k":568,"p":31},"km":{"k":688,"p":38},"ings":[{"n":"Chleb żytni razowy","u":"g","j":"45","k":"99","t":"144"},{"n":"Fasola biała konserwowa","u":"g","j":"137","k":"166","t":"303"},{"n":"Pieczarki uprawne","u":"g","j":"109","k":"133","t":"242"},{"n":"Pomidor","u":"g","j":"109","k":"133","t":"242"},{"n":"Jajko kurze całe","u":"szt","j":"1.5","k":"1.5","t":"3"},{"n":"Koncentrat pomidorowy 30%","u":"g","j":"21","k":"25","t":"45"},{"n":"Oliwa z oliwek","u":"g","j":"4","k":"8","t":"12"},{"n":"Papryka wędzona","u":"g","j":"2","k":"2","t":"5"},{"n":"Sos sojowy","u":"g","j":"7","k":"8","t":"15"}],"steps":["Białą fasolę konserwową przekładamy do rondelka, dodajemy koncentrat pomidorowy, wędzoną paprykę oraz sól. Mieszamy i podgrzewamy.","Na patelni rozgrzewamy oliwę. Pieczarki kroimy na kawałki i wrzucamy na patelnię. Dodajemy sos sojowy, pomidora przecinanego na pół i wrzucamy na patelnię. Smażymy przez 5 minut, mieszając.","Na patelnię wbijamy jajko i smażymy do całkowitego ścięcia białka. Doprawiamy solą i pieprzem.","Chleb żytni razowy tostujemy.","Podajemy z białą fasolą konserwową. Smacznego!"]},{"key":"D1","name":"Strogonow z ryżem","type":"d","jm":{"k":687,"p":59},"km":{"k":832,"p":71},"ings":[{"n":"Ryż basmati","u":"g","j":"41","k":"50","t":"91"},{"n":"Polędwica wieprzowa","u":"g","j":"239","k":"290","t":"530"},{"n":"Czosnek granulowany","u":"g","j":"2","k":"2","t":"5"},{"n":"Papryka słodka","u":"g","j":"2","k":"2","t":"5"},{"n":"Olej rzepakowy","u":"g","j":"7","k":"17","t":"24"},{"n":"Cebula czerwona","u":"g","j":"27","k":"33","t":"61"},{"n":"Pieczarki uprawne","u":"g","j":"82","k":"99","t":"182"},{"n":"Papryka czerwona","u":"g","j":"116","k":"141","t":"257"},{"n":"Jogurt roślinny","u":"g","j":"55","k":"66","t":"121"},{"n":"Ogórek kiszony","u":"g","j":"68","k":"83","t":"151"},{"n":"Natka pietruszki posiekana","u":"g","j":"7","k":"8","t":"15"}],"steps":["Ryż gotujemy w lekko osolonej wodzie. Przed odcedzeniem odlewamy ok. pół szklanki gorącej wody z gotowania.","Cebulę czerwoną siekamy w cienkie piórka. Paprykę czerwoną kroimy w cienkie paski. Pieczarki kroimy w cienkie plasterki. Ogórka kiszonego siekamy na drobne kawałki.","Polędwicę wieprzową kroimy w poprzek włókien na cienkie paski ~1 cm, posypujemy czosnkiem granulowanym i papryką słodką.","Na patelni rozgrzewamy olej, smażymy mięso na dużym ogniu 2 minuty do zarumienienia. Odkładamy mięso na talerz.","Na tę samą patelnię wrzucamy cebulę, pieczarki oraz paprykę. Smażymy ~6 minut, aż zmiękną.","Na patelnię z warzywami wlewamy ok. pół szklanki gorącej wody z gotowania ryżu. Mieszamy.","Pobieramy kilka łyżek gorącego płynu z patelni do miseczki, dodajemy jogurt roślinny i energicznie mieszamy (hartujemy jogurt).","Dorzucamy mięso i ogórka kiszonego, smażymy chwilę. Wlewamy zahartowany jogurt roślinny, podgrzewamy na bardzo małym ogniu ~2 minuty.","Doprawiamy solą i pieprzem. Podajemy z ryżem, posypujemy natką pietruszki."]},{"key":"D12","name":"Zupa krem z kalafiora","type":"d","jm":{"k":681,"p":48},"km":{"k":825,"p":58},"ings":[{"n":"Kalafior świeży lub mrożony","u":"g","j":"274","k":"331","t":"605"},{"n":"Ziemniaki","u":"g","j":"80","k":"166","t":"246"},{"n":"Bulion warzywny (ze słoiczka)","u":"g","j":"513","k":"622","t":"1135"},{"n":"Oliwa z oliwek","u":"g","j":"4","k":"8","t":"12"},{"n":"Jogurt skyr","u":"g","j":"137","k":"166","t":"303"},{"n":"Chleb bezglutenowy","u":"g","j":"45","k":"99","t":"144"},{"n":"Szynka z kurczaka","u":"g","j":"55","k":"66","t":"121"},{"n":"Masło extra","u":"g","j":"4","k":"8","t":"12"},{"n":"Koper posiekany","u":"g","j":"5","k":"7","t":"12"}],"steps":["Kalafiora dzielimy na małe różyczki. Ziemniaki obieramy i kroimy w kostkę.","Warzywa gotujemy do miękkości w bulionie. Blendujemy na gładki krem z dodatkiem oliwy oraz jogurtu skyr. Jeśli zupa jest za gęsta, dodajemy wodę.","Zupę posypujemy koperkiem, doprawiamy solą.","Jemy z kanapkami z wędliną (szynką z kurczaka) i masłem."]}],"jt":{"k":2000,"p":177},"kt":{"k":3000,"p":214}},"3":{"name":"Środa","meals":[{"key":"B8","name":"Owsianka a la Mars","type":"b","jm":{"k":561,"p":38},"km":{"k":680,"p":46},"ings":[{"n":"Płatki owsiane górskie","u":"g","j":"22","k":"41","t":"64"},{"n":"Mleko 1,5%","u":"g","j":"89","k":"166","t":"255"},{"n":"Miód","u":"g","j":"7","k":"20","t":"27"},{"n":"Masło orzechowe","u":"g","j":"14","k":"17","t":"30"},{"n":"Czekolada gorzka 70%","u":"g","j":"14","k":"17","t":"30"},{"n":"Jogurt skyr","u":"g","j":"205","k":"248","t":"453"},{"n":"Maliny świeże lub mrożone","u":"g","j":"35","k":"83","t":"118"}],"steps":["Płatki owsiane gotujemy na mleku z połową miodu na małym ogniu przez ok. 7–10 minut. Lekko studzimy i mieszamy z jogurtem skyr.","Masło orzechowe mieszamy z pozostałym miodem.","Gorzką czekoladę rozpuszczamy w kąpieli wodnej lub mikrofali (co 10 sekund sprawdzamy).","W miseczce układamy płatki owsiane, masło orzechowe, polewamy gorzką czekoladą. Schładzamy w lodówce przez 20 minut. Przed podaniem dekorujemy owocami."]},{"key":"B3","name":"Placuszki orzechowe","type":"b","jm":{"k":555,"p":31},"km":{"k":674,"p":38},"ings":[{"n":"Banan","u":"g","j":"107","k":"199","t":"306"},{"n":"Jajko kurze całe","u":"szt","j":"1.5","k":"1.5","t":"3"},{"n":"Mąka owsiana pełnoziarnista","u":"g","j":"27","k":"50","t":"76"},{"n":"Masło orzechowe","u":"g","j":"10","k":"12","t":"23"},{"n":"Syrop z agawy","u":"g","j":"5","k":"6","t":"11"},{"n":"Jogurt skyr","u":"g","j":"102","k":"124","t":"226"}],"steps":["Składniki na ciasto (banan, jajko, mąkę owsianą, masło orzechowe) blendujemy i odstawiamy na 5–10 minut.","Placuszki smażymy bez tłuszczu na nieprzywierającej patelni, podajemy polane jogurtem skyr oraz syropem z agawy."]},{"key":"D7","name":"Makaron z kurczakiem w sosie śmietanowo-ziołowym","type":"d","jm":{"k":690,"p":59},"km":{"k":838,"p":71},"ings":[{"n":"Makaron pełnoziarnisty","u":"g","j":"68","k":"83","t":"151"},{"n":"Oliwa z oliwek","u":"g","j":"4","k":"8","t":"12"},{"n":"Mięso z piersi kurczaka","u":"g","j":"205","k":"248","t":"453"},{"n":"Cebula","u":"g","j":"55","k":"66","t":"121"},{"n":"Cukinia","u":"g","j":"136","k":"166","t":"302"},{"n":"Śmietanka 12%","u":"g","j":"98","k":"119","t":"217"},{"n":"Zioła prowansalskie","u":"g","j":"2","k":"2","t":"5"},{"n":"Natka pietruszki posiekana","u":"g","j":"3","k":"4","t":"8"}],"steps":["Makaron gotujemy al dente wg instrukcji na opakowaniu.","Kurczaka kroimy w większą kostkę, cukinię w cienkie półplasterki, cebulę w drobną kostkę.","Na patelni rozgrzewamy oliwę, wrzucamy mięso i smażymy, aż będzie białe w środku i lekko zrumienione.","Do kurczaka dodajemy cebulę, smażymy 3–4 minuty. Dodajemy cukinię i smażymy 5 minut.","Zmniejszamy ogień, wlewamy śmietankę i mieszamy. Doprawiamy ziołami prowansalskimi, solą i pieprzem. Gotujemy 2–3 minuty.","Ugotowany makaron odcedzamy i dodajemy na patelnię z sosem. Posypujemy natką pietruszki."]},{"key":"D8","name":"Placuszki z pstrągiem wędzonym","type":"d","jm":{"k":666,"p":49},"km":{"k":808,"p":60},"ings":[{"n":"Pstrąg wędzony na zimno","u":"g","j":"273","k":"331","t":"604"},{"n":"Ziemniaki","u":"g","j":"338","k":"662","t":"1000"},{"n":"Serek śmietankowy","u":"g","j":"82","k":"99","t":"181"},{"n":"Cebula","u":"g","j":"55","k":"66","t":"121"},{"n":"Czosnek świeży","u":"g","j":"8","k":"10","t":"18"},{"n":"Mąka orkiszowa pełnoziarnista","u":"g","j":"27","k":"50","t":"76"},{"n":"Jajko kurze całe","u":"szt","j":"1.5","k":"1.5","t":"3"},{"n":"Szczypiorek siekany","u":"g","j":"7","k":"8","t":"15"},{"n":"Koper posiekany","u":"g","j":"3","k":"3","t":"6"},{"n":"Cytryna","u":"g","j":"27","k":"33","t":"60"},{"n":"Olej rzepakowy","u":"g","j":"4","k":"8","t":"12"}],"steps":["Ziemniaki obieramy i ścieramy na tarce na małych oczkach. Delikatnie solimy i odsączamy z nadmiaru wody.","Cebulę i czosnek bardzo drobno siekamy i dodajemy do ziemniaków.","Wbijamy jajko, dodajemy mąkę orkiszową, mieszamy. Doprawiamy solą i pieprzem.","Patelnię wycieramy nasączonym olejem ręcznikiem papierowym. Rozgrzewamy, nakładamy porcje ciasta łyżką, spłaszczamy i zachowujemy odstępy.","Smażymy 2–3 minuty z każdej strony, aż będą złociste i chrupiące.","Na gotowe placki nakładamy serek śmietankowy oraz pstrąga wędzonego. Skrapiamy cytryną i posypujemy szczypiorkiem oraz koperkiem."]}],"jt":{"k":2000,"p":177},"kt":{"k":3000,"p":215}},"4":{"name":"Czwartek","meals":[{"key":"B14","name":"Kanapki z zielonym pesto, serem gouda i papryką czerwoną","type":"b","jm":{"k":523,"p":36},"km":{"k":689,"p":47},"ings":[{"n":"Bułka grahamka","u":"g","j":"36","k":"117","t":"153"},{"n":"Pesto zielone","u":"g","j":"19","k":"25","t":"44"},{"n":"Ser gouda","u":"g","j":"38","k":"50","t":"88"},{"n":"Papryka czerwona","u":"g","j":"63","k":"84","t":"147"},{"n":"Jogurt skyr","u":"g","j":"127","k":"167","t":"294"}],"steps":["Grahamkę kroimy i smarujemy zielonym pesto.","Na kanapki kładziemy ser gouda i pokrojoną w paseczki lub kostkę paprykę czerwoną. Resztę papryki czerwonej podajemy dodatkowo na talerzu. Do posiłku zjadamy jogurt skyr."]},{"key":"B9","name":"Pasta jajeczna ze szczypiorkiem, suszonym pomidorem, rukolą oraz chlebem razowym","type":"b","jm":{"k":489,"p":29},"km":{"k":643,"p":38},"ings":[{"n":"Jajko kurze całe","u":"szt","j":"2.5","k":"3.5","t":"6"},{"n":"Jogurt naturalny 2%","u":"g","j":"51","k":"67","t":"118"},{"n":"Pomidor suszony (bez oleju)","u":"g","j":"51","k":"67","t":"118"},{"n":"Chleb żytni razowy","u":"g","j":"30","k":"100","t":"131"},{"n":"Rukola","u":"g","j":"25","k":"33","t":"59"},{"n":"Pomidorki koktajlowe","u":"g","j":"102","k":"134","t":"235"},{"n":"Szczypiorek siekany","u":"g","j":"13","k":"17","t":"29"}],"steps":["Jajka gotujemy we wrzącej wodzie 9 minut, studzimy i obieramy.","Obrane jajka ścieramy na tarce, dodajemy szczypiorek, suszonego pomidora, sól, pieprz oraz jogurt naturalny i wszystko mieszamy.","Gotową pastę jajeczną podajemy z pomidorkami koktajlowymi, rukolą oraz chlebem razowym."]},{"key":"D5","name":"Burgery z łososia z sosem tzatziki","type":"d","jm":{"k":639,"p":53},"km":{"k":841,"p":70},"ings":[{"n":"Łosoś świeży (bez skóry)","u":"g","j":"339","k":"446","t":"784"},{"n":"Ryż basmati","u":"g","j":"85","k":"111","t":"196"},{"n":"Jajko kurze całe","u":"szt","j":"1","k":"1","t":"2"},{"n":"Szpinak","u":"g","j":"85","k":"111","t":"196"},{"n":"Gałka muszkatołowa","u":"g","j":"0","k":"0","t":"1"},{"n":"Oliwa z oliwek","u":"g","j":"2","k":"6","t":"7"},{"n":"Jogurt skyr","u":"g","j":"190","k":"251","t":"441"},{"n":"Czosnek świeży","u":"g","j":"5","k":"7","t":"12"},{"n":"Ogórek świeży","u":"g","j":"254","k":"334","t":"588"}],"steps":["Gotujemy ryż. Odcedzamy i studzimy.","Kroimy łososia w bardzo drobną kostkę, przekładamy do miski, dodajemy ryż i mieszamy.","Na patelni rozgrzewamy oliwę, dodajemy szpinak i podsmażamy 3 minuty. Dodajemy gałkę muszkatołową, mieszamy i zdejmujemy z palnika. Studzimy.","Do miski z łososiem dodajemy szpinak, jajko, sól i pieprz, łączymy składniki. Odstawiamy masę na 5 minut.","Formujemy burgery grubości 1–1,5 cm. Smażymy na patelni bez przykrycia, na średnim ogniu, 2 minuty z każdej strony.","Sos tzatziki: ogórka myjemy i ścieramy na tarce, posypujemy solą i odciskamy z wody po 3 minutach. Mieszamy jogurt skyr z ogórkiem i czosnkiem, doprawiamy solą i pieprzem.","Gotowe burgery podajemy z sosem."]},{"key":"D0","name":"Fit carbonara (z parmezanem)","type":"d","jm":{"k":628,"p":48},"km":{"k":827,"p":64},"ings":[{"n":"Parmezan","u":"g","j":"38","k":"50","t":"88"},{"n":"Jajko kurze całe","u":"szt","j":"1.5","k":"1.5","t":"3"},{"n":"Boczek parzony","u":"g","j":"38","k":"50","t":"88"},{"n":"Makaron spaghetti pełnoziarnisty","u":"g","j":"51","k":"67","t":"118"},{"n":"Natka pietruszki posiekana","u":"g","j":"13","k":"17","t":"29"},{"n":"Jogurt skyr","u":"g","j":"127","k":"167","t":"294"},{"n":"Czosnek świeży","u":"g","j":"8","k":"10","t":"18"}],"steps":["Gotujemy makaron wg instrukcji na opakowaniu.","Do miseczki wbijamy jajka i mieszamy. Dodajemy pokrojony w kostkę parmezan oraz posiekaną natkę. Doprawiamy pieprzem oraz solą, mieszamy.","Boczek kroimy w małą kosteczkę, wrzucamy na patelnię bez tłuszczu i smażymy ok. 2 minuty. Dodajemy drobno posiekany czosnek.","Do boczku dorzucamy makaron i trzymamy jeszcze minutę na małym ogniu.","Zmniejszamy moc palnika, wlewamy jajka, mieszamy energicznie, aby się nie ścięły.","Po chwili zdejmujemy z ognia i zostawiamy na 2 minuty. Dodajemy jogurt skyr i mieszamy."]}],"jt":{"k":2000,"p":166},"kt":{"k":3000,"p":219}},"5":{"name":"Piątek","meals":[{"key":"B10","name":"Jajka po turecku","type":"b","jm":{"k":490,"p":31},"km":{"k":639,"p":40},"ings":[{"n":"Jajko kurze całe","u":"szt","j":"2.5","k":"3.5","t":"6"},{"n":"Jogurt naturalny 2%","u":"g","j":"180","k":"235","t":"415"},{"n":"Oliwa z oliwek","u":"g","j":"3","k":"8","t":"11"},{"n":"Papryczka chilli","u":"g","j":"13","k":"17","t":"30"},{"n":"Papryka wędzona","u":"g","j":"1","k":"1","t":"1"},{"n":"Chleb żytni razowy","u":"g","j":"39","k":"50","t":"89"},{"n":"Pomidorki koktajlowe","u":"g","j":"103","k":"134","t":"237"},{"n":"Rukola","u":"g","j":"32","k":"42","t":"74"},{"n":"Ocet","u":"g","j":"6","k":"8","t":"15"}],"steps":["Wodę zagotowujemy, dodajemy ocet, zmniejszamy ogień. Mieszamy łyżką. Wbijamy jajko do miseczki i delikatnie wlewamy do wody (każde jajko osobno). Gotujemy 3 minuty (na miękko) lub 4–5 minut (ścięte żółtko). Jajko wyjmujemy cedzakiem.","Papryczkę chilli drobno siekamy i podsmażamy na rozgrzanej oliwie. Przyprawiamy wędzoną papryką.","Jogurt solimy i wykładamy na talerz.","Na jogurt wykładamy jajka, oblewamy oliwą z papryką. Doprawiamy solą i pieprzem.","Podajemy z pieczywem, pomidorkami koktajlowymi oraz rukolą."]},{"key":"B5","name":"Pełnoziarniste naleśniki z twarożkiem, karmelizowaną gruszką i cynamonem","type":"b","jm":{"k":502,"p":31},"km":{"k":656,"p":40},"ings":[{"n":"Ciasto do naleśników (1 porcja)","u":"g","j":"116","k":"151","t":"267"},{"n":"Ser twarogowy półtłusty","u":"g","j":"116","k":"151","t":"267"},{"n":"Gruszka","u":"g","j":"36","k":"109","t":"145"},{"n":"Erytrol","u":"g","j":"18","k":"42","t":"60"},{"n":"Masło extra","u":"g","j":"6","k":"17","t":"23"},{"n":"Cynamon mielony","u":"g","j":"3","k":"3","t":"6"},{"n":"Wanilia ekstrakt","u":"g","j":"2","k":"3","t":"4"},{"n":"Jogurt naturalny 2%","u":"g","j":"51","k":"67","t":"118"}],"steps":["Przygotowujemy naleśniki wg przepisu (mąka pszenna pełnoziarnista 113g, jajko 37g, mleko 1,5% 133g, woda 83g, olej rzepakowy 6,7g — na 4 naleśniki).","Gruszkę myjemy, obieramy ze skórki, usuwamy gniazda nasienne, kroimy w kostkę ~1 cm.","Na patelni rozgrzewamy masło. Dodajemy połowę erytrolu, mieszamy, czekamy aż się rozpuści. Wrzucamy gruszkę, smażymy 5–7 minut, aż lekko zmięknie i pokryje się glazurą z erytrolu.","W misce mieszamy ser twarogowy z pozostałym erytolem, ekstraktem waniliowym oraz jogurtem naturalnym. Mieszamy na kremową konsystencję.","Na środek każdego naleśnika nakładamy twarożek i kawałki gruszki, składamy w trójkąt lub rulon. Przed podaniem posypujemy cynamonem."]},{"key":"D4","name":"Pieczona pierś z kurczaka z ryżem i warzywami","type":"d","jm":{"k":667,"p":55},"km":{"k":870,"p":72},"ings":[{"n":"Ryż basmati","u":"g","j":"51","k":"67","t":"118"},{"n":"Mięso z piersi kurczaka","u":"g","j":"225","k":"293","t":"518"},{"n":"Marchew","u":"g","j":"103","k":"134","t":"237"},{"n":"Cukinia","u":"g","j":"129","k":"168","t":"296"},{"n":"Papryka czerwona","u":"g","j":"64","k":"84","t":"148"},{"n":"Oliwa z oliwek","u":"g","j":"9","k":"25","t":"34"},{"n":"Sok z cytryny","u":"g","j":"6","k":"20","t":"26"},{"n":"Zioła prowansalskie","u":"g","j":"2","k":"3","t":"4"}],"steps":["Piekarnik rozgrzewamy do 200 stopni, tryb góra-dół.","Ryż przygotowujemy wg instrukcji na opakowaniu.","W miseczce mieszamy przyprawy, oliwę oraz sok z cytryny.","Marchew i cukinię kroimy w talarki maks. 0,5 cm, paprykę w paski. Warzywa mieszamy z połową marynaty.","Mięso kroimy na kawałki i obtaczamy w pozostałej marynacie.","Warzywa i mięso układamy na blasze wyłożonej papierem do pieczenia i pieczemy przez ok. 20–25 minut.","Gotowe mięso i warzywa podajemy z ryżem."]},{"key":"D2","name":"Młode ziemniaki z gzikiem, kefirem i koperkiem","type":"d","jm":{"k":640,"p":50},"km":{"k":835,"p":65},"ings":[{"n":"Ziemniaki","u":"g","j":"94","k":"235","t":"328"},{"n":"Oliwa z oliwek","u":"g","j":"3","k":"8","t":"11"},{"n":"Ser twarogowy półtłusty","u":"g","j":"154","k":"201","t":"355"},{"n":"Jogurt naturalny 2%","u":"g","j":"51","k":"67","t":"118"},{"n":"Szczypiorek siekany","u":"g","j":"6","k":"8","t":"15"},{"n":"Koper posiekany","u":"g","j":"4","k":"5","t":"9"},{"n":"Rzodkiewka","u":"g","j":"77","k":"101","t":"178"},{"n":"Kefir 1,5%","u":"g","j":"418","k":"545","t":"963"}],"steps":["Piekarnik rozgrzewamy do 200°C (termoobieg) lub 220°C (góra-dół).","Ziemniaki szorujemy, osuszamy, mieszamy z oliwą i szczyptą soli, pieczemy na blasze przez 40–60 minut, aż będą miękkie w środku i rumiane.","Ser twarogowy rozgniatamy widelcem, dodajemy jogurt naturalny, szczypiorek, koperek oraz rzodkiewkę. Doprawiamy solą i czarnym pieprzem. Mieszamy.","Upieczone ziemniaki przekrawamy na pół, nakładamy gzik. Podajemy ze schłodzonym kefirem."]}],"jt":{"k":2000,"p":167},"kt":{"k":3000,"p":218}},"6":{"name":"Sobota","meals":[{"key":"B13","name":"Kanapki na słodko z twarożkiem i owocami","type":"b","jm":{"k":541,"p":34},"km":{"k":682,"p":43},"ings":[{"n":"Chleb żytni razowy","u":"g","j":"46","k":"99","t":"145"},{"n":"Masło extra","u":"g","j":"4","k":"8","t":"12"},{"n":"Twarożek grani","u":"g","j":"262","k":"330","t":"592"},{"n":"Truskawki świeże","u":"g","j":"47","k":"107","t":"154"},{"n":"Miód","u":"g","j":"7","k":"20","t":"27"}],"steps":["Pieczywo smarujemy masłem.","Na każdą kromkę nakładamy porcję twarożku grani, rozkładając go równomiernie. Na wierzchu układamy truskawki.","Przygotowane kanapki polewamy miodem."]},{"key":"B0","name":"Tosty z serem pleśniowym i szynką","type":"b","jm":{"k":507,"p":31},"km":{"k":639,"p":40},"ings":[{"n":"Chleb żytni razowy","u":"g","j":"46","k":"99","t":"145"},{"n":"Ser gouda","u":"g","j":"20","k":"25","t":"44"},{"n":"Ser brie","u":"g","j":"59","k":"74","t":"133"},{"n":"Szynka z indyka","u":"g","j":"39","k":"50","t":"89"},{"n":"Rukola","u":"g","j":"33","k":"41","t":"74"},{"n":"Pomidorki koktajlowe","u":"g","j":"105","k":"132","t":"237"}],"steps":["Na pieczywie układamy rukolę, ser gouda, szynkę z indyka oraz ser brie, składamy tosty.","Tosty opiekamy w opiekaczu lub podsmażamy z dwóch stron na suchej, beztłuszczowej patelni do zarumienienia pieczywa i rozpuszczenia serów.","Gotowe tosty podajemy z pomidorkami koktajlowymi."]},{"key":"D9","name":"Szybki makaron z indykiem duszonym w pomidorach","type":"d","jm":{"k":666,"p":55},"km":{"k":838,"p":69},"ings":[{"n":"Mięso z piersi indyka","u":"g","j":"229","k":"289","t":"518"},{"n":"Pomidory z puszki","u":"g","j":"262","k":"330","t":"592"},{"n":"Szpinak","u":"g","j":"33","k":"41","t":"74"},{"n":"Natka pietruszki posiekana","u":"g","j":"7","k":"8","t":"15"},{"n":"Cebula","u":"g","j":"26","k":"33","t":"59"},{"n":"Czosnek świeży","u":"g","j":"8","k":"10","t":"18"},{"n":"Makaron pełnoziarnisty","u":"g","j":"46","k":"58","t":"104"},{"n":"Oliwki zielone","u":"g","j":"33","k":"41","t":"74"},{"n":"Oliwa z oliwek","u":"g","j":"11","k":"25","t":"36"}],"steps":["Mięso kroimy w paski ~2 cm, przyprawiamy solą, pieprzem i posiekanym czosnkiem. Skrapiamy oliwą.","Na patelni rozgrzewamy oliwę. Kroimy cebulę i dusimy na rozgrzanej patelni. Dodajemy mięso i dusimy dalej.","Gdy indyk jest ścięty ze wszystkich stron, dodajemy pomidory z puszki i gotujemy na wolnym ogniu, aż mięso będzie miękkie.","W trakcie gotujemy makaron wg instrukcji na opakowaniu.","Gotowy sos doprawiamy solą i pieprzem. Dodajemy oliwki i szpinak. Mieszamy.","Do gotowego sosu dodajemy ugotowany makaron, mieszamy. Posypujemy natką pietruszki."]},{"key":"D6","name":"Indyk nadziewany szpinakiem, suszonymi pomidorami, serem feta, ziemniakami oraz kalafiorem","type":"d","jm":{"k":669,"p":52},"km":{"k":842,"p":66},"ings":[{"n":"Mięso z piersi indyka","u":"g","j":"164","k":"206","t":"370"},{"n":"Szpinak","u":"g","j":"33","k":"41","t":"74"},{"n":"Ser typu Feta","u":"g","j":"39","k":"50","t":"89"},{"n":"Pomidory suszone w oleju","u":"g","j":"26","k":"33","t":"59"},{"n":"Cebula","u":"g","j":"52","k":"66","t":"118"},{"n":"Czosnek świeży","u":"g","j":"8","k":"10","t":"18"},{"n":"Kalafior świeży lub mrożony","u":"g","j":"197","k":"248","t":"444"},{"n":"Ziemniaki","u":"g","j":"113","k":"231","t":"344"},{"n":"Jogurt naturalny 2%","u":"g","j":"52","k":"66","t":"118"},{"n":"Natka pietruszki posiekana","u":"g","j":"7","k":"8","t":"15"},{"n":"Koper posiekany","u":"g","j":"5","k":"7","t":"12"},{"n":"Szczypiorek siekany","u":"g","j":"7","k":"8","t":"15"},{"n":"Olej rzepakowy","u":"g","j":"8","k":"17","t":"24"}],"steps":["Piekarnik rozgrzewamy do 180°C (termoobieg) lub 200°C (góra-dół).","Ziemniaki obieramy, kroimy na mniejsze kawałki, przyprawiamy solą, pieprzem i olejem (połowa), pieczemy 30 minut, aż będą miękkie i rumiane.","Na patelni z olejem (połowa) smażymy cebulę, czosnek i suszone pomidory. Gdy zeszklą, dodajemy szpinak, dusimy do miękkości. Studzimy.","Indyka kroimy na sznycel, rozbijamy tłuczkiem, nakładamy szpinak i ser feta, zawijamy w roladę.","Pieczemy w piekarniku 15–20 minut. Można dołożyć do piekących się ziemniaków.","Sos: koperek, szczypiorek i natkę pietruszki drobno siekamy, dodajemy do jogurtu naturalnego, doprawiamy solą i pieprzem.","Kalafiora dzielimy na różyczki, gotujemy w osolonej, wrzącej wodzie przez 5–7 minut.","Podajemy indyka z ziemniakami, kalafiorem i sosem jogurtowym."]}],"jt":{"k":2000,"p":173},"kt":{"k":3000,"p":218}},"7":{"name":"Niedziela","meals":[{"key":"B2","name":"Czekoladowe placuszki","type":"b","jm":{"k":534,"p":44},"km":{"k":624,"p":52},"ings":[{"n":"Jogurt skyr","u":"g","j":"104","k":"121","t":"225"},{"n":"Mąka pszenna pełnoziarnista","u":"g","j":"16","k":"36","t":"52"},{"n":"Jajko kurze całe","u":"szt","j":"0.5","k":"1","t":"1.5"},{"n":"Proszek do pieczenia","u":"g","j":"1","k":"2","t":"3"},{"n":"Czekolada gorzka 70%","u":"g","j":"10","k":"12","t":"22"},{"n":"Olej rzepakowy","u":"g","j":"4","k":"12","t":"16"},{"n":"Odżywka białkowa","u":"g","j":"14","k":"16","t":"30"}],"steps":["Jogurt skyr oraz jajko mieszamy.","Dodajemy posiekaną czekoladę, mąkę pszenną pełnoziarnistą, proszek do pieczenia oraz odżywkę białkową. Mieszamy. Jeżeli ciasto jest zbyt gęste, dodajemy wodę.","Placuszki smażymy na dobrze rozgrzanej patelni posmarowanej olejem. Ciasto nakładamy małymi porcjami. Zmniejszamy moc palnika, smażymy do ścięcia smażonej strony. Przewracamy i smażymy drugą stronę do zarumienienia.","Podajemy z owocami i jogurtem."]},{"key":"B7","name":"Grzanki francuskie z karmelizowaną gruszką i kardamonem","type":"b","jm":{"k":548,"p":15},"km":{"k":640,"p":18},"ings":[{"n":"Chleb bezglutenowy","u":"g","j":"28","k":"81","t":"108"},{"n":"Jajko kurze całe","u":"szt","j":"0.5","k":"1","t":"1.5"},{"n":"Mleko 1,5%","u":"g","j":"21","k":"48","t":"69"},{"n":"Gruszka","u":"g","j":"47","k":"158","t":"205"},{"n":"Masło extra","u":"g","j":"7","k":"20","t":"27"},{"n":"Erytrol","u":"g","j":"7","k":"16","t":"23"},{"n":"Kardamon","u":"g","j":"2","k":"2","t":"4"},{"n":"Cynamon mielony","u":"g","j":"1","k":"2","t":"3"},{"n":"Syrop klonowy","u":"g","j":"1","k":"16","t":"18"},{"n":"Serek homogenizowany naturalny","u":"g","j":"28","k":"32","t":"60"}],"steps":["Gruszkę myjemy, obieramy, przekrawamy na pół, usuwamy gniazda nasienne i kroimy wzdłuż w plasterki ~0,5 cm.","W głębokim talerzu roztrzepujemy jajka z mlekiem, dodając połowę cynamonu oraz szczyptę kardamonu.","Na patelni rozpuszczamy połowę masła, dodajemy erytrol, cynamon i kardamon, wrzucamy plasterki gruszki. Smażymy 3–4 minuty z każdej strony, aż zmiękną i pokryją się syropem (karmelem).","Patelnię wycieramy, rozpuszczamy pozostałą część masła, ustawiamy średnią moc palnika.","Kromki pieczywa zanurzamy w masie jajecznej na 20–30 sekund z każdej strony.","Namoczone kromki smażymy bez przykrycia 3–4 minuty z każdej strony, aż staną się rumiane i chrupiące.","Grzanki przekładamy na talerz, na środku kładziemy serek, układamy gruszki. Całość polewamy syropem klonowym i posypujemy kardamonem."]},{"key":"B12","name":"Kanapka BLT z kurczakiem","type":"b","jm":{"k":558,"p":40},"km":{"k":651,"p":47},"ings":[{"n":"Mięso z piersi kurczaka","u":"g","j":"138","k":"162","t":"300"},{"n":"Zioła prowansalskie","u":"g","j":"2","k":"2","t":"4"},{"n":"Boczek parzony","u":"g","j":"21","k":"24","t":"45"},{"n":"Chleb żytni razowy","u":"g","j":"33","k":"97","t":"130"},{"n":"Miks sałat","u":"g","j":"35","k":"40","t":"75"},{"n":"Pomidor","u":"g","j":"55","k":"65","t":"120"},{"n":"Majonez","u":"g","j":"14","k":"16","t":"30"},{"n":"Musztarda","u":"g","j":"14","k":"16","t":"30"},{"n":"Miód","u":"g","j":"2","k":"10","t":"11"},{"n":"Ocet balsamiczny","u":"g","j":"7","k":"8","t":"15"}],"steps":["Na suchej, rozgrzanej patelni podsmażamy boczek do wytopienia tłuszczu i zarumienienia.","Mięso oprószamy przyprawami i smażymy przez ok. 10 minut na patelni. Po 10 minutach przecinamy mięso i sprawdzamy, czy jest już gotowe. Usmażone mięso kroimy w paski.","Pieczywo opiekamy w opiekaczu lub podsmażamy (opcjonalnie).","W miseczce mieszamy musztardę, miód i ocet balsamiczny.","Pomidora kroimy na kawałki.","Pieczywo smarujemy majonezem, układamy sałatę, pomidora, kurczaka oraz boczek. Polewamy sosem miodowo-musztardowym i składamy kanapki."]},{"key":"B15","name":"Placuszki owsiane z gorzką czekoladą oraz borówkami","type":"b","jm":{"k":561,"p":19},"km":{"k":654,"p":23},"ings":[{"n":"Banan","u":"g","j":"42","k":"97","t":"138"},{"n":"Jajko kurze całe","u":"szt","j":"1.5","k":"1.5","t":"3"},{"n":"Mąka owsiana pełnoziarnista","u":"g","j":"25","k":"58","t":"83"},{"n":"Proszek do pieczenia","u":"g","j":"6","k":"6","t":"12"},{"n":"Erytrol","u":"g","j":"10","k":"24","t":"35"},{"n":"Borówki amerykańskie","u":"g","j":"21","k":"81","t":"102"},{"n":"Czekolada gorzka 70%","u":"g","j":"14","k":"16","t":"30"},{"n":"Olej rzepakowy","u":"g","j":"3","k":"8","t":"11"}],"steps":["Składniki na ciasto (banan, jajko, mąkę owsianą, erytrol, proszek do pieczenia) blendujemy i odstawiamy na 5–10 minut. Następnie mieszamy z borówkami oraz gorzką czekoladą.","Placuszki smażymy na dobrze rozgrzanym oleju. Niewielkie porcje ciasta nakładamy łyżką. Zmniejszamy moc palnika i smażymy do ścięcia smażonej powierzchni. Odwracamy szpatułką i smażymy do zarumienienia."]},{"key":"D11","name":"Pieczony kurczak z puree z batata","type":"d","jm":{"k":670,"p":61},"km":{"k":782,"p":71},"ings":[{"n":"Mięso z piersi kurczaka","u":"g","j":"242","k":"283","t":"525"},{"n":"Zioła prowansalskie","u":"g","j":"2","k":"2","t":"4"},{"n":"Batat","u":"g","j":"93","k":"242","t":"336"},{"n":"Jogurt naturalny 2%","u":"g","j":"83","k":"97","t":"180"},{"n":"Masło extra","u":"g","j":"6","k":"16","t":"22"},{"n":"Sok z cytryny","u":"g","j":"2","k":"10","t":"12"}],"steps":["Piekarnik nagrzewamy do 180 stopni, tryb góra-dół.","Mięso posypujemy przyprawami, umieszczamy w rękawie do pieczenia i przekładamy na blaskę lub naczynie żaroodporne.","Pieczemy w piekarniku przez ok. 20–30 minut.","Batata obieramy i kroimy na mniejsze kawałki, gotujemy na średnim ogniu pod częściowym przykryciem do miękkości (ok. 15 minut od zagotowania).","Po ugotowaniu odlewamy wodę, rozprowadzamy masło, blendujemy z solą, sokiem z cytryny oraz jogurtem naturalnym na gładką masę.","Przygotowujemy surówkę: na grubych oczkach tarki ścieramy marchew i jabłko, mieszamy z sokiem z cytryny.","Pieczone mięso podajemy razem z puree i surówką."]}],"jt":{"k":2000,"p":180},"kt":{"k":3350,"p":210}}}');
+var SD = JSON.parse('{"1":{"name":"Poniedziałek","meals":[{"key":"B4","name":"Twarożek z suszonymi pomidorami, ogórkiem, rukolą oraz chlebem razowym","type":"b","ingredients":[{"name":"Ogórek świeży","unit":"g","total_raw":224},{"name":"Pomidory suszone w oleju","unit":"g","total_raw":60},{"name":"Rukola","unit":"g","total_raw":45},{"name":"Chleb żytni razowy","unit":"g","total_raw":148},{"name":"Ser twarogowy półtłusty","unit":"g","total_raw":359},{"name":"Szczypiorek siekany","unit":"g","total_raw":15},{"name":"Masło extra","unit":"g","total_raw":12}]},{"key":"B1","name":"Pasta jajeczna z ogórkiem, szczypiorkiem, koperkiem oraz chlebem razowym","type":"b","ingredients":[{"name":"Jajko kurze całe","unit":"szt","total_raw":6},{"name":"Chleb żytni razowy","unit":"g","total_raw":222},{"name":"Musztarda","unit":"g","total_raw":15},{"name":"Ogórek świeży","unit":"g","total_raw":448},{"name":"Jogurt naturalny 2%","unit":"g","total_raw":60},{"name":"Szczypiorek siekany","unit":"g","total_raw":30},{"name":"Koper posiekany","unit":"g","total_raw":24}]},{"key":"D10","name":"Frytki z batata z kurczakiem i sałatką","type":"d","ingredients":[{"name":"Batat","unit":"g","total_raw":251},{"name":"Mięso z piersi kurczaka","unit":"g","total_raw":523},{"name":"Ogórek świeży","unit":"g","total_raw":448},{"name":"Miks sałat","unit":"g","total_raw":75},{"name":"Sok z cytryny","unit":"g","total_raw":29},{"name":"Miód","unit":"g","total_raw":28},{"name":"Ocet winny","unit":"g","total_raw":30},{"name":"Musztarda","unit":"g","total_raw":30}]},{"key":"D3","name":"Sałatka z kurczakiem, ryżem, ogórkiem oraz papryką czerwoną","type":"d","ingredients":[{"name":"Ryż basmati","unit":"g","total_raw":75},{"name":"Mięso z piersi kurczaka","unit":"g","total_raw":448},{"name":"Roszponka","unit":"g","total_raw":60},{"name":"Pomidorki koktajlowe","unit":"g","total_raw":179},{"name":"Ogórek świeży","unit":"g","total_raw":224},{"name":"Papryka czerwona","unit":"g","total_raw":254},{"name":"Miód","unit":"g","total_raw":28},{"name":"Musztarda","unit":"g","total_raw":30}]}]},"2":{"name":"Wtorek","meals":[{"key":"B11","name":"Kanapki z ziołowym twarożkiem","type":"b","ingredients":[{"name":"Chleb żytni razowy","unit":"g","total_raw":217},{"name":"Ser twarogowy półtłusty","unit":"g","total_raw":303},{"name":"Jogurt naturalny 2%","unit":"g","total_raw":121},{"name":"Bazylia świeża","unit":"g","total_raw":18},{"name":"Szczypiorek siekany","unit":"g","total_raw":30},{"name":"Rzodkiewka","unit":"g","total_raw":182},{"name":"Pomidorki koktajlowe","unit":"g","total_raw":303}]},{"key":"B6","name":"Angielskie śniadanie","type":"b","ingredients":[{"name":"Chleb żytni razowy","unit":"g","total_raw":144},{"name":"Fasola biała konserwowa","unit":"g","total_raw":303},{"name":"Pieczarki uprawne","unit":"g","total_raw":242},{"name":"Pomidor","unit":"g","total_raw":242},{"name":"Jajko kurze całe","unit":"szt","total_raw":3},{"name":"Koncentrat pomidorowy 30%","unit":"g","total_raw":45},{"name":"Sos sojowy","unit":"g","total_raw":15}]},{"key":"D1","name":"Strogonow z ryżem","type":"d","ingredients":[{"name":"Ryż basmati","unit":"g","total_raw":91},{"name":"Polędwica wieprzowa","unit":"g","total_raw":530},{"name":"Cebula czerwona","unit":"g","total_raw":61},{"name":"Pieczarki uprawne","unit":"g","total_raw":182},{"name":"Papryka czerwona","unit":"g","total_raw":257},{"name":"Jogurt roślinny","unit":"g","total_raw":121},{"name":"Ogórek kiszony","unit":"g","total_raw":151},{"name":"Natka pietruszki posiekana","unit":"g","total_raw":15}]},{"key":"D12","name":"Zupa krem z kalafiora","type":"d","ingredients":[{"name":"Kalafior świeży lub mrożony","unit":"g","total_raw":605},{"name":"Ziemniaki","unit":"g","total_raw":246},{"name":"Bulion warzywny (ze słoiczka)","unit":"g","total_raw":1135},{"name":"Jogurt skyr","unit":"g","total_raw":303},{"name":"Chleb bezglutenowy","unit":"g","total_raw":144},{"name":"Szynka z kurczaka","unit":"g","total_raw":121},{"name":"Masło extra","unit":"g","total_raw":12},{"name":"Koper posiekany","unit":"g","total_raw":12}]}]},"3":{"name":"Środa","meals":[{"key":"B8","name":"Owsianka a la Mars","type":"b","ingredients":[{"name":"Płatki owsiane górskie","unit":"g","total_raw":64},{"name":"Mleko 1,5%","unit":"g","total_raw":255},{"name":"Miód","unit":"g","total_raw":27},{"name":"Masło orzechowe","unit":"g","total_raw":30},{"name":"Czekolada gorzka 70%","unit":"g","total_raw":30},{"name":"Jogurt skyr","unit":"g","total_raw":453},{"name":"Maliny świeże lub mrożone","unit":"g","total_raw":118}]},{"key":"B3","name":"Placuszki orzechowe","type":"b","ingredients":[{"name":"Banan","unit":"g","total_raw":306},{"name":"Jajko kurze całe","unit":"szt","total_raw":3},{"name":"Mąka owsiana pełnoziarnista","unit":"g","total_raw":76},{"name":"Masło orzechowe","unit":"g","total_raw":23},{"name":"Syrop z agawy","unit":"g","total_raw":11},{"name":"Jogurt skyr","unit":"g","total_raw":226}]},{"key":"D7","name":"Makaron z kurczakiem w sosie śmietanowo-ziołowym","type":"d","ingredients":[{"name":"Makaron pełnoziarnisty","unit":"g","total_raw":151},{"name":"Mięso z piersi kurczaka","unit":"g","total_raw":453},{"name":"Cebula","unit":"g","total_raw":121},{"name":"Cukinia","unit":"g","total_raw":302},{"name":"Śmietanka 12%","unit":"g","total_raw":217},{"name":"Natka pietruszki posiekana","unit":"g","total_raw":8}]},{"key":"D8","name":"Placuszki z pstrągiem wędzonym","type":"d","ingredients":[{"name":"Pstrąg wędzony na zimno","unit":"g","total_raw":604},{"name":"Ziemniaki","unit":"g","total_raw":1000},{"name":"Serek śmietankowy","unit":"g","total_raw":181},{"name":"Cebula","unit":"g","total_raw":121},{"name":"Czosnek świeży","unit":"g","total_raw":18},{"name":"Mąka orkiszowa pełnoziarnista","unit":"g","total_raw":76},{"name":"Jajko kurze całe","unit":"szt","total_raw":3},{"name":"Szczypiorek siekany","unit":"g","total_raw":15},{"name":"Koper posiekany","unit":"g","total_raw":6},{"name":"Cytryna","unit":"g","total_raw":60}]}]},"4":{"name":"Czwartek","meals":[{"key":"B14","name":"Kanapki z zielonym pesto, serem gouda i papryką czerwoną","type":"b","ingredients":[{"name":"Bułka grahamka","unit":"g","total_raw":153},{"name":"Pesto zielone","unit":"g","total_raw":44},{"name":"Ser gouda","unit":"g","total_raw":88},{"name":"Papryka czerwona","unit":"g","total_raw":147},{"name":"Jogurt skyr","unit":"g","total_raw":294}]},{"key":"B9","name":"Pasta jajeczna ze szczypiorkiem, suszonym pomidorem, rukolą oraz chlebem razowym","type":"b","ingredients":[{"name":"Jajko kurze całe","unit":"szt","total_raw":6},{"name":"Jogurt naturalny 2%","unit":"g","total_raw":118},{"name":"Pomidor suszony (bez oleju)","unit":"g","total_raw":118},{"name":"Chleb żytni razowy","unit":"g","total_raw":131},{"name":"Rukola","unit":"g","total_raw":59},{"name":"Pomidorki koktajlowe","unit":"g","total_raw":235},{"name":"Szczypiorek siekany","unit":"g","total_raw":29}]},{"key":"D5","name":"Burgery z łososia z sosem tzatziki","type":"d","ingredients":[{"name":"Łosoś świeży (bez skóry)","unit":"g","total_raw":784},{"name":"Ryż basmati","unit":"g","total_raw":196},{"name":"Jajko kurze całe","unit":"szt","total_raw":2},{"name":"Szpinak","unit":"g","total_raw":196},{"name":"Jogurt skyr","unit":"g","total_raw":441},{"name":"Czosnek świeży","unit":"g","total_raw":12},{"name":"Ogórek świeży","unit":"g","total_raw":588}]},{"key":"D0","name":"Fit carbonara (z parmezanem)","type":"d","ingredients":[{"name":"Parmezan","unit":"g","total_raw":88},{"name":"Jajko kurze całe","unit":"szt","total_raw":3},{"name":"Boczek parzony","unit":"g","total_raw":88},{"name":"Makaron spaghetti pełnoziarnisty","unit":"g","total_raw":118},{"name":"Natka pietruszki posiekana","unit":"g","total_raw":29},{"name":"Jogurt skyr","unit":"g","total_raw":294},{"name":"Czosnek świeży","unit":"g","total_raw":18}]}]},"5":{"name":"Piątek","meals":[{"key":"B10","name":"Jajka po turecku","type":"b","ingredients":[{"name":"Jajko kurze całe","unit":"szt","total_raw":6},{"name":"Jogurt naturalny 2%","unit":"g","total_raw":415},{"name":"Papryczka chilli","unit":"g","total_raw":30},{"name":"Chleb żytni razowy","unit":"g","total_raw":89},{"name":"Pomidorki koktajlowe","unit":"g","total_raw":237},{"name":"Rukola","unit":"g","total_raw":74},{"name":"Ocet","unit":"g","total_raw":15}]},{"key":"B5","name":"Pełnoziarniste naleśniki z twarożkiem, karmelizowaną gruszką i cynamonem","type":"b","ingredients":[{"name":"Ciasto do naleśników (1 porcja)","unit":"g","total_raw":267},{"name":"Ser twarogowy półtłusty","unit":"g","total_raw":267},{"name":"Gruszka","unit":"g","total_raw":145},{"name":"Erytrol","unit":"g","total_raw":60},{"name":"Masło extra","unit":"g","total_raw":23},{"name":"Wanilia ekstrakt","unit":"g","total_raw":4},{"name":"Jogurt naturalny 2%","unit":"g","total_raw":118}]},{"key":"D4","name":"Pieczona pierś z kurczaka z ryżem i warzywami","type":"d","ingredients":[{"name":"Ryż basmati","unit":"g","total_raw":118},{"name":"Mięso z piersi kurczaka","unit":"g","total_raw":518},{"name":"Marchew","unit":"g","total_raw":237},{"name":"Cukinia","unit":"g","total_raw":296},{"name":"Papryka czerwona","unit":"g","total_raw":148},{"name":"Sok z cytryny","unit":"g","total_raw":26}]},{"key":"D2","name":"Młode ziemniaki z gzikiem, kefirem i koperkiem","type":"d","ingredients":[{"name":"Ziemniaki","unit":"g","total_raw":328},{"name":"Ser twarogowy półtłusty","unit":"g","total_raw":355},{"name":"Jogurt naturalny 2%","unit":"g","total_raw":118},{"name":"Szczypiorek siekany","unit":"g","total_raw":15},{"name":"Koper posiekany","unit":"g","total_raw":9},{"name":"Rzodkiewka","unit":"g","total_raw":178},{"name":"Kefir 1,5%","unit":"g","total_raw":963}]}]},"6":{"name":"Sobota","meals":[{"key":"B13","name":"Kanapki na słodko z twarożkiem i owocami","type":"b","ingredients":[{"name":"Chleb żytni razowy","unit":"g","total_raw":145},{"name":"Masło extra","unit":"g","total_raw":12},{"name":"Twarożek grani","unit":"g","total_raw":592},{"name":"Truskawki świeże","unit":"g","total_raw":154},{"name":"Miód","unit":"g","total_raw":27}]},{"key":"B0","name":"Tosty z serem pleśniowym i szynką","type":"b","ingredients":[{"name":"Chleb żytni razowy","unit":"g","total_raw":145},{"name":"Ser gouda","unit":"g","total_raw":44},{"name":"Ser brie","unit":"g","total_raw":133},{"name":"Szynka z indyka","unit":"g","total_raw":89},{"name":"Rukola","unit":"g","total_raw":74},{"name":"Pomidorki koktajlowe","unit":"g","total_raw":237}]},{"key":"D9","name":"Szybki makaron z indykiem duszonym w pomidorach","type":"d","ingredients":[{"name":"Mięso z piersi indyka","unit":"g","total_raw":518},{"name":"Pomidory z puszki","unit":"g","total_raw":592},{"name":"Szpinak","unit":"g","total_raw":74},{"name":"Natka pietruszki posiekana","unit":"g","total_raw":15},{"name":"Cebula","unit":"g","total_raw":59},{"name":"Czosnek świeży","unit":"g","total_raw":18},{"name":"Makaron pełnoziarnisty","unit":"g","total_raw":104},{"name":"Oliwki zielone","unit":"g","total_raw":74}]},{"key":"D6","name":"Indyk nadziewany szpinakiem, suszonymi pomidorami, serem feta, ziemniakami oraz kalafiorem","type":"d","ingredients":[{"name":"Mięso z piersi indyka","unit":"g","total_raw":370},{"name":"Szpinak","unit":"g","total_raw":74},{"name":"Ser typu Feta","unit":"g","total_raw":89},{"name":"Pomidory suszone w oleju","unit":"g","total_raw":59},{"name":"Cebula","unit":"g","total_raw":118},{"name":"Czosnek świeży","unit":"g","total_raw":18},{"name":"Kalafior świeży lub mrożony","unit":"g","total_raw":444},{"name":"Ziemniaki","unit":"g","total_raw":344},{"name":"Jogurt naturalny 2%","unit":"g","total_raw":118},{"name":"Natka pietruszki posiekana","unit":"g","total_raw":15},{"name":"Koper posiekany","unit":"g","total_raw":12},{"name":"Szczypiorek siekany","unit":"g","total_raw":15}]}]},"7":{"name":"Niedziela","meals":[{"key":"B2","name":"Czekoladowe placuszki","type":"b","ingredients":[{"name":"Jogurt skyr","unit":"g","total_raw":225},{"name":"Mąka pszenna pełnoziarnista","unit":"g","total_raw":52},{"name":"Jajko kurze całe","unit":"szt","total_raw":1.5},{"name":"Proszek do pieczenia","unit":"g","total_raw":3},{"name":"Czekolada gorzka 70%","unit":"g","total_raw":22},{"name":"Odżywka białkowa","unit":"g","total_raw":30}]},{"key":"B7","name":"Grzanki francuskie z karmelizowaną gruszką i kardamonem","type":"b","ingredients":[{"name":"Chleb bezglutenowy","unit":"g","total_raw":108},{"name":"Jajko kurze całe","unit":"szt","total_raw":1.5},{"name":"Mleko 1,5%","unit":"g","total_raw":69},{"name":"Gruszka","unit":"g","total_raw":205},{"name":"Masło extra","unit":"g","total_raw":27},{"name":"Erytrol","unit":"g","total_raw":23},{"name":"Syrop klonowy","unit":"g","total_raw":18},{"name":"Serek homogenizowany naturalny","unit":"g","total_raw":60}]},{"key":"B12","name":"Kanapka BLT z kurczakiem","type":"b","ingredients":[{"name":"Mięso z piersi kurczaka","unit":"g","total_raw":300},{"name":"Boczek parzony","unit":"g","total_raw":45},{"name":"Chleb żytni razowy","unit":"g","total_raw":130},{"name":"Miks sałat","unit":"g","total_raw":75},{"name":"Pomidor","unit":"g","total_raw":120},{"name":"Majonez","unit":"g","total_raw":30},{"name":"Musztarda","unit":"g","total_raw":30},{"name":"Miód","unit":"g","total_raw":11},{"name":"Ocet balsamiczny","unit":"g","total_raw":15}]},{"key":"B15","name":"Placuszki owsiane z gorzką czekoladą oraz borówkami","type":"b","ingredients":[{"name":"Banan","unit":"g","total_raw":138},{"name":"Jajko kurze całe","unit":"szt","total_raw":3},{"name":"Mąka owsiana pełnoziarnista","unit":"g","total_raw":83},{"name":"Proszek do pieczenia","unit":"g","total_raw":12},{"name":"Erytrol","unit":"g","total_raw":35},{"name":"Borówki amerykańskie","unit":"g","total_raw":102},{"name":"Czekolada gorzka 70%","unit":"g","total_raw":30}]},{"key":"D11","name":"Pieczony kurczak z puree z batata","type":"d","ingredients":[{"name":"Mięso z piersi kurczaka","unit":"g","total_raw":525},{"name":"Batat","unit":"g","total_raw":336},{"name":"Jogurt naturalny 2%","unit":"g","total_raw":180},{"name":"Masło extra","unit":"g","total_raw":22},{"name":"Sok z cytryny","unit":"g","total_raw":12}]}]}}');
+
+var SK = 'app_v1';
+var st = {};
+try { st = JSON.parse(localStorage.getItem(SK) || '{}'); } catch(x) {}
+function sv() { try { localStorage.setItem(SK, JSON.stringify(st)); } catch(x) {} }
+function isE(d,k) { return st['m_'+d+'_'+k] === true; }
+function isI(d,k,i) { return st['i_'+d+'_'+k+'_'+i] === true; }
+
+/* ── TAB SWITCHING ── */
+function switchTab(tab) {
+  document.getElementById('sc-plan').classList.toggle('on', tab==='plan');
+  document.getElementById('sc-shop').classList.toggle('on', tab==='shop');
+  document.getElementById('tb-plan').classList.toggle('on', tab==='plan');
+  document.getElementById('tb-shop').classList.toggle('on', tab==='shop');
+  window.scrollTo(0,0);
+}
+
+/* ══ PLAN ══════════════════════════════════════════ */
+function calcM(d) {
+  var jk=0,jp=0,kk=0,kp=0,i,ms=D[d].meals;
+  for(i=0;i<ms.length;i++) {
+    if(isE(d,ms[i].key)){jk+=ms[i].jm.k;jp+=ms[i].jm.p;kk+=ms[i].km.k;kp+=ms[i].km.p;}
+  }
+  return {jk:jk,jp:jp,kk:kk,kp:kp};
+}
+function pc(v,t) { var r=Math.round(v/t*100); return r>100?100:r; }
+function updM(d) {
+  var e=calcM(d),jt=D[d].jt,kt=D[d].kt,i;
+  var rows=[['jkv','jkb',e.jk,jt.k,1,'jk'],['jpv','jpb',e.jp,jt.p,0,'jp'],
+            ['kkv','kkb',e.kk,kt.k,1,'kk'],['kpv','kpb',e.kp,kt.p,0,'kp']];
+  for(i=0;i<rows.length;i++) {
+    var r=rows[i],vel=document.getElementById(r[0]+'-'+d),bel=document.getElementById(r[1]+'-'+d);
+    if(vel) vel.textContent=r[2]+' / '+r[3]+(r[4]?' kcal':'g');
+    if(bel) { bel.style.width=pc(r[2],r[3])+'%'; bel.className='bf '+(r[2]>r[3]?'ov':r[5]); }
+  }
+  var ms=D[d].meals,tot=ms.length,eat=0,j;
+  for(j=0;j<ms.length;j++) { if(isE(d,ms[j].key)) eat++; }
+  var bg=document.getElementById('badge-'+d);
+  if(bg) { bg.style.display=eat?'inline':'none'; bg.textContent=eat===tot?'Gotowe':eat+'/'+tot; }
+}
+
+function showMealTab(d,key,tab) {
+  var it=document.getElementById('itab-'+d+'-'+key);
+  var st2=document.getElementById('stab-'+d+'-'+key);
+  var tabs=document.getElementsByClassName('ptab-'+d+'-'+key);
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('on');
+  document.getElementById('pt-'+tab+'-'+d+'-'+key).classList.add('on');
+  if(tab==='ing') { if(it) it.classList.add('sh'); if(st2) st2.classList.remove('sh'); }
+  else { if(st2) st2.classList.add('sh'); if(it) it.classList.remove('sh'); }
+}
+
+document.addEventListener('click', function(e) {
+  var t=e.target,el;
+  /* meal tab button */
+  el=t; while(el&&el!==document){if(el.dataset&&el.dataset.mtype){showMealTab(el.dataset.day,el.dataset.key,el.dataset.mtype);return;}el=el.parentNode;}
+  /* day header */
+  el=t; while(el&&el!==document){if(el.className&&typeof el.className==='string'&&el.className.indexOf('dh')>=0&&el.parentNode&&el.parentNode.id&&el.parentNode.id.indexOf('day-')===0){el.parentNode.classList.toggle('op');return;}el=el.parentNode;}
+  /* meal header - toggle eaten + expand */
+  /* checkbox click — check BEFORE meal expand */
+  el=t; while(el&&el!==document){if(el.dataset&&el.dataset.action==='check'){
+    var d3=el.dataset.day,k3=el.dataset.key,ek2='m_'+d3+'_'+k3;
+    if(st[ek2]) delete st[ek2]; else st[ek2]=true;
+    sv();
+    var mDiv2=document.getElementById('meal-'+d3+'-'+k3);
+    if(mDiv2) mDiv2.classList.toggle('e',isE(d3,k3));
+    updM(d3);
+    return;
+  }el=el.parentNode;}
+  /* meal expand */
+  el=t; while(el&&el!==document){if(el.dataset&&el.dataset.action==='meal'&&el.className.indexOf('mh2')>=0){
+    var d2=el.dataset.day,k2=el.dataset.key;
+    var mDiv=document.getElementById('meal-'+d2+'-'+k2);
+    if(mDiv) mDiv.classList.toggle('open');
+    return;
+  }el=el.parentNode;}
+  /* ingredient row */
+  el=t; while(el&&el!==document){if(el.dataset&&el.dataset.day&&el.dataset.idx!==undefined&&el.className&&el.className.indexOf('ir')>=0){
+    var dd=el.dataset.day,kk=el.dataset.key,ii=parseInt(el.dataset.idx,10),ik='i_'+dd+'_'+kk+'_'+ii;
+    if(st[ik]) delete st[ik]; else st[ik]=true;
+    sv(); el.classList.toggle('u',isI(dd,kk,ii));
+    return;
+  }el=el.parentNode;}
+});
+
+var DAY_LABELS=['Pn','Wt','Śr','Cz','Pt','Sb','Nd'];
+function mk(tag,cls,id){var e=document.createElement(tag);if(cls)e.className=cls;if(id)e.id=id;return e;}
+function tx(t){return document.createTextNode(t);}
+
+function buildPlan() {
+  var list=document.getElementById('dl'),days=Object.keys(D),di,ci;
+  for(di=0;di<days.length;di++) {
+    var d=days[di],plan=D[d];
+    var item=mk('div','di','day-'+d);
+    var dh=mk('div','dh');
+    var ico=mk('div','day-ico d'+d); ico.textContent=DAY_LABELS[parseInt(d,10)-1]; dh.appendChild(ico);
+    var dinfo=mk('div');
+    var dname=mk('div','dn'); dname.textContent=plan.name; dinfo.appendChild(dname);
+    var dsub=mk('div','ds2'); dsub.textContent=plan.meals.length+' posiłki'; dinfo.appendChild(dsub);
+    dh.appendChild(dinfo);
+    var badge=mk('span','dbg','badge-'+d); dh.appendChild(badge);
+    var arr=mk('span','ar'); arr.innerHTML='&#9660;'; dh.appendChild(arr);
+    item.appendChild(dh);
+    var det=mk('div','dd');
+    /* macro */
+    var mb2=mk('div','mb'),mg=mk('div','mg');
+    var mCards=[{cls:'j',lbl:'Jula',pre:'j',targ:plan.jt},{cls:'k',lbl:'Kacper',pre:'k',targ:plan.kt}];
+    for(ci=0;ci<mCards.length;ci++){
+      var cd=mCards[ci],mc=mk('div','mc2');
+      var mw=mk('div','mw '+cd.cls); var dot=mk('span','mw-dot'); mw.appendChild(dot); mw.appendChild(tx(cd.lbl)); mc.appendChild(mw);
+      var mrows=[{l:'Kcal',vid:cd.pre+'kv-'+d,bid:cd.pre+'kb-'+d,t:cd.targ.k,bc:cd.pre+'k',u:1},
+                 {l:'Białko',vid:cd.pre+'pv-'+d,bid:cd.pre+'pb-'+d,t:cd.targ.p,bc:cd.pre+'p',u:0}];
+      for(var ri=0;ri<mrows.length;ri++){
+        var rw=mrows[ri],ms2x=mk('div','ms2');
+        var ml=mk('span','mlb'); ml.textContent=rw.l; ms2x.appendChild(ml);
+        var mv=mk('span','mv'); mv.id=rw.vid; mv.textContent='0 / '+rw.t+(rw.u?' kcal':'g'); ms2x.appendChild(mv);
+        mc.appendChild(ms2x);
+        var bb=mk('div','bb'),bf=mk('div','bf '+rw.bc); bf.id=rw.bid; bf.style.width='0%'; bb.appendChild(bf); mc.appendChild(bb);
+      }
+      mg.appendChild(mc);
+    }
+    mb2.appendChild(mg); det.appendChild(mb2);
+    function addSec(meals,lbl,d2){
+      var sl=mk('div','sl'); sl.textContent=lbl; det.appendChild(sl);
+      for(var mi2=0;mi2<meals.length;mi2++){
+        var m=meals[mi2],eaten=isE(d2,m.key);
+        var mDiv=mk('div','ml2'+(eaten?' e':''),'meal-'+d2+'-'+m.key);
+        /* meal header row */
+        var mh=mk('div','mh2'); mh.dataset.action='meal'; mh.dataset.day=d2; mh.dataset.key=m.key;
+        var num=mk('div','meal-num'); num.textContent=(mi2+1); mh.appendChild(num);
+        var minfo=mk('div','mi');
+        var mname=mk('div','mn'); mname.textContent=m.name; minfo.appendChild(mname);
+        var mmac=mk('div','mm'); mmac.textContent='Jula: '+m.jm.k+' kcal / '+m.jm.p+'g  |  Kacper: '+m.km.k+' kcal / '+m.km.p+'g'; minfo.appendChild(mmac);
+        mh.appendChild(minfo);
+        /* checkbox separate from expand */
+        var ckWrap=mk('div','ck'); ckWrap.dataset.action='check'; ckWrap.dataset.day=d2; ckWrap.dataset.key=m.key; ckWrap.innerHTML='&#10003;'; mh.appendChild(ckWrap);
+        var ear=mk('span','meal-expand-ar'); ear.innerHTML=' &#9660;'; mh.appendChild(ear);
+        mDiv.appendChild(mh);
+        /* meal detail */
+        var mdets=mk('div','meal-detail');
+        var hasSteps=m.steps&&m.steps.length>0;
+        /* tab bar */
+        var mtabs=mk('div','mtabs');
+        var tI=mk('button','mtab ptab-'+d2+'-'+m.key+' on','pt-ing-'+d2+'-'+m.key);
+        tI.textContent='Składniki'; tI.dataset.day=d2; tI.dataset.key=m.key; tI.dataset.mtype='ing'; mtabs.appendChild(tI);
+        if(hasSteps){
+          var tS=mk('button','mtab ptab-'+d2+'-'+m.key,'pt-stp-'+d2+'-'+m.key);
+          tS.textContent='Jak przygotować'; tS.dataset.day=d2; tS.dataset.key=m.key; tS.dataset.mtype='stp'; mtabs.appendChild(tS);
+        }
+        mdets.appendChild(mtabs);
+        /* ingredients */
+        var itab=mk('div','itab sh','itab-'+d2+'-'+m.key);
+        var ih=mk('div','ih'); ih.innerHTML='<span>Składnik</span><span>Jula</span><span>Kacper</span><span>Razem</span>'; itab.appendChild(ih);
+        for(var ii2=0;ii2<m.ings.length;ii2++){
+          var ing=m.ings[ii2],used=isI(d2,m.key,ii2);
+          var ir=mk('div','ir'+(used?' u':''),'ir-'+d2+'-'+m.key+'-'+ii2);
+          ir.dataset.day=d2; ir.dataset.key=m.key; ir.dataset.idx=ii2;
+          var indiv=mk('div','in'); var ic=mk('span','ic'); indiv.appendChild(ic); indiv.appendChild(tx(ing.n)); ir.appendChild(indiv);
+          var ij=mk('div','ij'); ij.textContent=ing.j+' '+ing.u; ir.appendChild(ij);
+          var ik2=mk('div','ik'); ik2.textContent=ing.k+' '+ing.u; ir.appendChild(ik2);
+          var it2=mk('div','it2'); it2.textContent=ing.t+' '+ing.u; ir.appendChild(it2);
+          itab.appendChild(ir);
+        }
+        mdets.appendChild(itab);
+        /* steps */
+        if(hasSteps){
+          var stab=mk('div','stab','stab-'+d2+'-'+m.key);
+          for(var si=0;si<m.steps.length;si++){
+            var sr=mk('div','step-row');
+            var sn=mk('div','step-num'); sn.textContent=(si+1); sr.appendChild(sn);
+            var stxt=mk('div','step-txt'); stxt.textContent=m.steps[si]; sr.appendChild(stxt);
+            stab.appendChild(sr);
+          }
+          mdets.appendChild(stab);
+        }
+        mDiv.appendChild(mdets);
+        det.appendChild(mDiv);
+      }
+    }
+    addSec(plan.meals.filter(function(m){return m.type==='b';}),'Śniadania',d);
+    addSec(plan.meals.filter(function(m){return m.type==='d';}),'Obiady',d);
+    item.appendChild(det); list.appendChild(item);
+  }
+}
+
+/* ══ SHOPPING ══════════════════════════════════════ */
+var selDays=new Set(), exclMeals=new Set(), chkItems={};
+var SHOPSK='app_shop_v1';
+
+function saveShop(){
+  try{
+    localStorage.setItem(SHOPSK, JSON.stringify({
+      days: [...selDays],
+      excl: [...exclMeals],
+      chk: chkItems,
+      step: document.getElementById('ss-list').classList.contains('on')?3:
+            document.getElementById('ss-meals').classList.contains('on')?2:1
+    }));
+  }catch(x){}
+}
+
+function loadShop(){
+  try{
+    var s=JSON.parse(localStorage.getItem(SHOPSK)||'{}');
+    if(s.days) s.days.forEach(function(d){selDays.add(d);});
+    if(s.excl) s.excl.forEach(function(k){exclMeals.add(k);});
+    if(s.chk) chkItems=s.chk;
+    return s.step||1;
+  }catch(x){return 1;}
+}
+var SKCATS=[
+  {id:'ryby',ic:'🐟',nm:'Ryby i owoce morza',m:['Łosoś','Pstrąg']},
+  {id:'mieso',ic:'🥩',nm:'Mięso i wędliny',m:['Mięso z piersi kurczaka','Mięso z piersi indyka','Polędwica','Boczek','Szynka z kurczaka','Szynka z indyka','Parmezan']},
+  {id:'nabial',ic:'🥚',nm:'Nabiał i jajka',m:['Jajko','Ser twarogowy','Serek śmietankowy','Serek homogenizowany','Ser gouda','Ser brie','Ser typu Feta','Twarożek grani','Jogurt naturalny','Jogurt skyr','Jogurt roślinny','Kefir','Mleko','Śmietanka','Masło extra','Majonez','Odżywka']},
+  {id:'war',ic:'🥦',nm:'Warzywa',m:['Ogórek świeży','Ogórek kiszony','Batat','Ziemniaki','Papryka czerwona','Papryczka','Pomidorki','Pomidor suszony','Pomidory z','Pomidor','Fasola','Pieczarki','Cukinia','Cebula','Szpinak','Kalafior','Rzodkiewka','Roszponka','Miks sałat','Rukola','Marchew','Szczypiorek','Koper','Natka','Bazylia','Czosnek świeży','Oliwki','Koncentrat','Bulion']},
+  {id:'ow',ic:'🍌',nm:'Owoce i cytrusy',m:['Banan','Gruszka','Maliny','Borówki','Cytryna','Sok z cytryny','Pomidory suszone w oleju','Truskawki']},
+  {id:'pie',ic:'🍞',nm:'Pieczywo i zboża',m:['Chleb','Bułka','Ryż','Makaron','Mąka','Płatki']},
+  {id:'sosy',ic:'🫙',nm:'Sosy i słodkie',m:['Masło orzechowe','Pesto','Erytrol','Miód','Syrop','Musztarda','Ocet','Sos sojowy','Wanilia','Proszek']},
+  {id:'sl',ic:'🍫',nm:'Słodycze',m:['Czekolada gorzka']},
+  {id:'inne',ic:'🧂',nm:'Inne',m:[]}
+];
+function sCat(n){for(var i=0;i<SKCATS.length;i++){var c=SKCATS[i];for(var j=0;j<c.m.length;j++){if(n.indexOf(c.m[j])===0||n.indexOf(c.m[j])>=0)return c.id;}}return'inne';}
+function fmtAmt(v,u){if(u==='szt'){var r=Math.round(v*2)/2;return(r===Math.floor(r)?Math.floor(r):r)+' szt';}var r2=Math.round(v);return(r2>0?r2:'<1')+' '+u;}
+
+function sSetStep(n){
+  var steps=[null,document.getElementById('ss1'),document.getElementById('ss2'),document.getElementById('ss3')];
+  var lines=[null,document.getElementById('sl1'),document.getElementById('sl2')];
+  var screens=[null,document.getElementById('ss-days'),document.getElementById('ss-meals'),document.getElementById('ss-list')];
+  for(var i=1;i<=3;i++){
+    if(steps[i]){steps[i].className='s-step'+(i===n?' on':i<n?' done':'');}
+    if(screens[i]) screens[i].classList.toggle('on',i===n);
+  }
+  if(lines[1]) lines[1].className='s-line'+(n>1?' done':'');
+  if(lines[2]) lines[2].className='s-line'+(n>2?' done':'');
+}
+
+var SHORT_NAMES={'B4':'Twarożek z suszonymi pomidorami','B1':'Pasta jajeczna z ogórkiem','B11':'Kanapki z twarożkiem ziołowym','B6':'Angielskie śniadanie','B8':'Owsianka a la Mars','B3':'Placuszki orzechowe','B14':'Kanapki z pesto i goudą','B9':'Pasta jajeczna z suszonym pomidorem','B10':'Jajka po turecku','B5':'Naleśniki z twarożkiem i gruszką','B13':'Kanapki z twarożkiem i owocami','B0':'Tosty z serem pleśniowym','B2':'Czekoladowe placuszki','B7':'Grzanki z gruszką','B12':'Kanapka BLT z kurczakiem','B15':'Placuszki owsiane z czekoladą','D10':'Frytki z batata z kurczakiem','D3':'Sałatka z kurczakiem i ryżem','D1':'Strogonow z ryżem','D12':'Zupa krem z kalafiora','D7':'Makaron z kurczakiem w sosie śmietanowym','D8':'Placuszki z pstrągiem wędzonym','D5':'Burgery z łososia','D0':'Fit carbonara','D4':'Kurczak z ryżem i warzywami','D2':'Młode ziemniaki z gzikiem','D9':'Makaron z indykiem w pomidorach','D6':'Indyk ze szpinakiem i fetą','D11':'Pieczony kurczak z puree z batata'};
+function buildDayGrid(){
+  var g=document.getElementById('days-grid'); g.innerHTML='';
+  var days=Object.keys(SD);
+  for(var i=0;i<days.length;i++){
+    var d=days[i],plan=SD[d],sel=selDays.has(d);
+    var card=mk('div','day-card'+(sel?' sel':''));
+    var mealLines=plan.meals.map(function(m){
+      var n=SHORT_NAMES[m.key]||m.name;
+      return '<div>&bull; '+n+'</div>';
+    }).join('');
+    card.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="dc-name">'+plan.name+'</div><div class="dc-chk">'+(sel?'&#10003;':'')+'</div></div>'
+      +'<div class="dc-sub">'+mealLines+'</div>';
+    (function(dd,el){el.onclick=function(){
+      if(selDays.has(dd)){selDays.delete(dd);el.classList.remove('sel');el.querySelector('.dc-chk').innerHTML='';}
+      else{selDays.add(dd);el.classList.add('sel');el.querySelector('.dc-chk').innerHTML='&#10003;';}
+      document.getElementById('btn-next1').disabled=selDays.size===0;
+      saveShop();
+    };})(d,card);
+    g.appendChild(card);
+  }
+  document.getElementById('btn-next1').disabled=selDays.size===0;
+}
+
+function buildMealSel(){
+  var c=document.getElementById('meals-cont'); c.innerHTML='';
+  var days=[...selDays].sort();
+  for(var di=0;di<days.length;di++){
+    var d=days[di],plan=SD[d];
+    var sec=mk('div','day-meals-sec');
+    var title=mk('div','day-meals-title'); title.textContent=plan.name; sec.appendChild(title);
+    var ml=mk('div','meals-list2');
+    for(var mi=0;mi<plan.meals.length;mi++){
+      var m=plan.meals[mi],key=d+'_'+m.key,excl=exclMeals.has(key);
+      var row=mk('div','meal-row2'+(excl?' excl':''));
+      row.innerHTML='<div class="mr2-ico">'+(excl?'':'&#10003;')+'</div>'
+        +'<div><div class="mr2-name">'+m.name+'</div><div class="mr2-type">'+(m.type==='b'?'Śniadanie':'Obiad')+'</div></div>';
+      (function(kk,el){el.onclick=function(){
+        if(exclMeals.has(kk)){exclMeals.delete(kk);el.classList.remove('excl');el.querySelector('.mr2-ico').innerHTML='&#10003;';}
+        else{exclMeals.add(kk);el.classList.add('excl');el.querySelector('.mr2-ico').innerHTML='';}
+        saveShop();
+      };})(key,row);
+      ml.appendChild(row);
+    }
+    sec.appendChild(ml); c.appendChild(sec);
+  }
+}
+
+function buildShopList(){
+  var agg={};
+  var days=[...selDays].sort();
+  for(var di=0;di<days.length;di++){
+    var d=days[di];
+    SD[d].meals.forEach(function(m){
+      if(exclMeals.has(d+'_'+m.key)) return;
+      m.ingredients.forEach(function(ing){
+        var n=ing.name;
+        if(!agg[n]) agg[n]={unit:ing.unit,raw:0};
+        agg[n].raw+=ing.total_raw;
+      });
+    });
+  }
+  var groups={};
+  SKCATS.forEach(function(c){groups[c.id]=[];});
+  Object.keys(agg).forEach(function(n){groups[sCat(n)].push({n:n,d:fmtAmt(agg[n].raw,agg[n].unit)});});
+  SKCATS.forEach(function(c){groups[c.id].sort(function(a,b){return a.n.localeCompare(b.n,'pl');});});
+  document.getElementById('day-chips').innerHTML=days.map(function(d){return'<span class="dchip">'+SD[d].name+'</span>';}).join('');
+  var sl=document.getElementById('shop-list'); sl.innerHTML='';
+  SKCATS.forEach(function(c){
+    var items=groups[c.id]; if(!items.length) return;
+    var done=items.filter(function(i){return chkItems[i.n];}).length;
+    var sec=mk('div','cat-sec2'); sec.dataset.cat=c.id;
+    var hdr=mk('div','cat-hdr2');
+    hdr.innerHTML='<span class="cat-ic2">'+c.ic+'</span><span class="cat-nm2">'+c.nm+'</span><span class="cat-cnt2'+(done===items.length?' done':'')+'" id="cc-'+c.id+'">'+done+'/'+items.length+'</span>';
+    sec.appendChild(hdr);
+    var wrap=mk('div','items-wrap2');
+    items.forEach(function(item){
+      var si=mk('div','sitem'+(chkItems[item.n]?' chkd':''));
+      si.innerHTML='<div class="schk">&#10003;</div><div class="sitem-name">'+item.n+'</div><div class="sbadge">'+item.d+'</div>';
+      si.onclick=function(){
+        if(chkItems[item.n]){delete chkItems[item.n];si.classList.remove('chkd');}
+        else{chkItems[item.n]=true;si.classList.add('chkd');}
+        saveShop();
+        updShopProg();
+      };
+      wrap.appendChild(si);
+    });
+    sec.appendChild(wrap); sl.appendChild(sec);
+  });
+  updShopProg();
+}
+
+function updShopProg(){
+  var all=document.querySelectorAll('#shop-list .sitem');
+  var done=document.querySelectorAll('#shop-list .sitem.chkd');
+  document.getElementById('prog-num').textContent=done.length+' / '+all.length;
+  document.getElementById('prog-fill').style.width=all.length?(done.length/all.length*100)+'%':'0%';
+  document.querySelectorAll('#shop-list .cat-sec2').forEach(function(sec){
+    var id=sec.dataset.cat,t=sec.querySelectorAll('.sitem').length,d=sec.querySelectorAll('.sitem.chkd').length;
+    var el=document.getElementById('cc-'+id);
+    if(el){el.textContent=d+'/'+t;el.classList.toggle('done',d===t&&t>0);}
+  });
+  document.getElementById('all-done').style.display=(done.length===all.length&&all.length>0)?'block':'none';
+}
+
+/* Button wiring */
+document.getElementById('btn-next1').onclick=function(){buildMealSel();sSetStep(2);saveShop();};
+document.getElementById('btn-back1').onclick=function(){sSetStep(1);buildDayGrid();};
+document.getElementById('btn-next2').onclick=function(){buildShopList();sSetStep(3);saveShop();};
+document.getElementById('btn-new').onclick=function(){selDays=new Set();exclMeals=new Set();chkItems={};saveShop();sSetStep(1);buildDayGrid();};
+document.getElementById('rst-btn').onclick=function(){
+  chkItems={};
+  document.querySelectorAll('#shop-list .sitem.chkd').forEach(function(el){el.classList.remove('chkd');});
+  saveShop();
+  updShopProg();
+};
+document.getElementById('sel-all-btn').onclick=function(){
+  var keys=[...selDays].reduce(function(a,d){return a.concat(SD[d].meals.map(function(m){return d+'_'+m.key;}));}, []);
+  var anyExcl=keys.some(function(k){return exclMeals.has(k);});
+  if(anyExcl){keys.forEach(function(k){exclMeals.delete(k);});}
+  else{keys.forEach(function(k){exclMeals.add(k);});}
+  buildMealSel();
+};
+
+/* Init */
+buildPlan();
+var savedStep = loadShop();
+buildDayGrid();
+if(savedStep===3 && selDays.size>0){
+  buildMealSel();
+  buildShopList();
+  sSetStep(3);
+} else if(savedStep===2 && selDays.size>0){
+  buildMealSel();
+  sSetStep(2);
+} else {
+  sSetStep(1);
+}
+</script>
+</body>
+</html>
